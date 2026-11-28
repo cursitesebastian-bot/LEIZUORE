@@ -1,18 +1,16 @@
 import Hero from "../components/HeroSection";
-import EventsSection from "../components/EventsSection";
+import HomeListings from "@/components/HomeListings";
 import BrowseByVibe from "@/components/BrowseByVibe";
-import TrendingThisWeek from "../components/TrendingThisWeek";
-import DineNearby from "../components/DineNearby";
 import HowItWorks from "../components/HowItWorks";
 import HostYourEvent from "../components/HostYourEvent";
 export default function HomePage() {
   return (
     <>
       <Hero />
-      <EventsSection />
+      <HomeListings title="Events &" category="events" href="/events" showLocationNotice />
       <BrowseByVibe/>
-      <TrendingThisWeek/>
-      <DineNearby />
+      <HomeListings title="Trending" href="/search" />
+      <HomeListings title="Dine nearby" category="bites" href="/bites" />
       <HowItWorks />
       <HostYourEvent />
     </>

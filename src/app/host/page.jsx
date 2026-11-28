@@ -1,5 +1,5 @@
-﻿import SignIn from "@/components/host/SignIn";
+﻿import { HostLanding } from "@/components/HostEntry";
 
 export default function HostPage() {
-  return <SignIn />;
+  return <HostLanding />;
 }

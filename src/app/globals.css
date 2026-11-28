@@ -1,19 +1,152 @@
 @import "tailwindcss";
 
+/*
+ * ZOURE design tokens. Components read these variables and never hard-code
+ * colours, radii or motion. Pure black, one accent gradient (use it at most
+ * once per screen: a word, a badge or one button), Space Grotesk only.
+ */
+:root {
+  color-scheme: dark;
+
+  --z-bg: #000;
+  --z-text: #f7f6f7;
+  --z-muted: #aaa7ad; /* AA on black */
+  --z-ink: #171519; /* text on white (primary) buttons */
+  --z-line: rgba(255, 255, 255, 0.26);
+  --z-line-quiet: rgba(255, 255, 255, 0.16);
+  --z-card: rgba(255, 255, 255, 0.04);
+  --z-card-hover: rgba(255, 255, 255, 0.075);
+  --z-surface: #121114; /* dialogs, menus and popovers sit on this */
+  --z-overlay: rgba(0, 0, 0, 0.66);
+  --z-accent: linear-gradient(95deg, #cf26c5 10%, #f45165 53%, #ff9a24 94%);
+  --z-ok: #4ade80;
+  --z-warn: #fbbf24;
+  --z-bad: #ff6b7a;
+  --z-focus: #fff;
+
+  --z-radius: 22px;
+  --z-radius-sm: 14px;
+  --z-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+
+  --z-font: var(--font-space-grotesk), "Space Grotesk", system-ui, sans-serif;
+  --z-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --z-t-fast: 160ms;
+  --z-t: 240ms;
+  --z-t-slow: 400ms;
+
+  --z-page-max: 1280px;
+  --z-gutter: 20px;
+  --z-header-h: 40px; /* sticky site header (taller on phones, see below) */
+}
+
+@media (min-width: 900px) {
+  :root {
+    --z-gutter: 24px;
+  }
+}
+
+@media (max-width: 860px) {
+  :root {
+    --z-header-h: 76px; /* bar + category row */
+  }
+}
+
 * {
   box-sizing: border-box;
 }
 
 html {
   scroll-behavior: smooth;
-  background: #111111;
+  scroll-padding-top: calc(var(--z-header-h) + 12px);
+  background: var(--z-bg);
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
   margin: 0;
-  background: #111111;
-  color: #fff;
-  font-family: var(--font-space-grotesk), "Space Grotesk", sans-serif;
+  background: var(--z-bg);
+  color: var(--z-text);
+  font-family: var(--z-font);
+  font-size: 15px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+}
+
+/* The footer stays at the bottom on short pages. */
+main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+main:focus {
+  outline: none; /* the skip link moves focus here */
+}
+
+/* Zero specificity: any component class can still set its own size. */
+:where(h1, h2, h3, h4) {
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+:where(:focus-visible) {
+  outline: 2px solid var(--z-focus);
+  outline-offset: 3px;
+}
+
+/* Page width helper for new pages: <div className="z-container"> */
+.z-container {
+  width: min(100%, var(--z-page-max));
+  margin-inline: auto;
+  padding-inline: var(--z-gutter);
+}
+
+.z-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.z-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 12px;
+  z-index: 300;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--z-ink);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.z-skip-link:focus-visible {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

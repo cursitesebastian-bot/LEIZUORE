@@ -5,7 +5,16 @@ import {
   restaurants,
 } from "../../../../data/restaurants";
 
-export async function GET(request, { params }) {
+// The old demo served fabricated reviews; it must not appear as live data.
+function retired() {
+  return Response.json({ error: "Demo restaurants and reviews are unavailable." }, { status: 410 });
+}
+export const GET = retired;
+export const POST = retired;
+void legacyGET;
+void legacyPOST;
+
+async function legacyGET(request, { params }) {
   const { id } = await params;
   const restaurant = restaurants.find((item) => item.id === id);
   if (!restaurant) {
@@ -30,7 +39,7 @@ export async function GET(request, { params }) {
   });
 }
 
-export async function POST(request, { params }) {
+async function legacyPOST(request, { params }) {
   const { id } = await params;
   const restaurant = restaurants.find((item) => item.id === id);
   if (!restaurant) {

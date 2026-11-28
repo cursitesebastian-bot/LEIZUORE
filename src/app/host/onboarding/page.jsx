@@ -1,7 +1,7 @@
-import OrganizerProfile from "@/components/host/OrganizerProfile";
+import { HostOnboarding } from "@/components/HostEntry";
 
 export const metadata = { title: "Organizer profile — ZOURE" };
 
 export default function OnboardingPage() {
-  return <OrganizerProfile />;
+  return <HostOnboarding />;
 }

@@ -1,4 +1,10 @@
 import { mockEvents } from "../../../data/mockEvents";
+
+// Only published listings from the Python API are authoritative.
+export function GET() {
+  return Response.json({ error: "Demo feed retired. Use /api/v1/listings." }, { status: 410 });
+}
+void legacyGET;
 import { nearbyDistricts, nepalLocations } from "../../../data/nepalLocations";
 import { haversineKm } from "../../../data/trending";
 
@@ -10,7 +16,8 @@ function createResponse(events, scope, scopeLabel) {
   return Response.json({ events, scope, scopeLabel });
 }
 
-export function GET(request) {
+// Retained for reference; this demo feed must not be served to real visitors.
+function legacyGET(request) {
   const searchParams = new URL(request.url).searchParams;
   const latValue = searchParams.get("lat");
   const lngValue = searchParams.get("lng");

@@ -2,6 +2,15 @@ import {
   getRestaurantStats,
   restaurants,
 } from "../../../data/restaurants";
+
+// Demo data and in-memory "confirmations" are not real restaurant bookings.
+function retired() {
+  return Response.json({ error: "Demo restaurants and reservations are unavailable." }, { status: 410 });
+}
+export const GET = retired;
+export const POST = retired;
+void legacyGET;
+void legacyPOST;
 import { nearbyDistricts, nepalLocations } from "../../../data/nepalLocations";
 import {
   getLocationCoordinates,
@@ -45,7 +54,8 @@ function createScope(scope, scopeLabel, location, matches) {
   });
 }
 
-export function GET(request) {
+// Legacy demo is kept for reference, but cannot be accessed through the API.
+function legacyGET(request) {
   const searchParams = new URL(request.url).searchParams;
   const location = {
     province: searchParams.get("province")?.trim() ?? "",
@@ -113,7 +123,7 @@ export function GET(request) {
   );
 }
 
-export async function POST(request) {
+async function legacyPOST(request) {
   let reservation;
 
   try {

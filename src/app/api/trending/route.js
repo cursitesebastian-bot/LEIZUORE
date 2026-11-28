@@ -1,4 +1,9 @@
 import { events as demoEvents } from "../../../data/events";
+
+export function GET() {
+  return Response.json({ error: "Demo feed retired. Use /api/v1/listings." }, { status: 410 });
+}
+void legacyGET;
 import { nearbyDistricts, nepalLocations } from "../../../data/nepalLocations";
 import { getLocationCoordinates, getWeekEvents } from "../../../data/trending";
 
@@ -69,7 +74,8 @@ function createScope(scope, scopeLabel, events, location) {
   });
 }
 
-export async function GET(request) {
+// Preserved as reference; never fall back to invented event data.
+async function legacyGET(request) {
   const searchParams = new URL(request.url).searchParams;
   const radiusKm = Math.min(
     Math.max(Number(searchParams.get("radius")) || 30, 1),

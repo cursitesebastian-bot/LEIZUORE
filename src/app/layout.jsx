@@ -1,7 +1,11 @@
 import "./globals.css";
-import LogoAnimation from "../components/logo-animation";
+import LogoAnimation from "@/components/logo-animation";
 import Navbar from "@/components/Navbar";
-import { LocationProvider } from "../components/LocationContext";
+import Footer from "@/components/Footer";
+import { LocationProvider } from "@/components/LocationContext";
+import { LocationDialog } from "@/components/LocationPicker";
+import { AuthProvider } from "@/components/auth/AuthProvider";
+import { SavedProvider } from "@/components/listing/SavedProvider";
 import { Space_Grotesk } from "next/font/google";
 
 const spaceGrotesk = Space_Grotesk({
@@ -11,20 +15,40 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata = {
-  title: "Leizoure — happy time",
+  title: {
+    default: "ZOURE",
+    template: "%s · ZOURE",
+  },
   description:
-    "Find nearby concerts, running groups, cycling routes, and little reasons to get out.",
+    "Events, activities, fitness, shows and places to eat across Nepal, starting in the Kathmandu Valley.",
 };
 
+export const viewport = {
+  themeColor: "#000000",
+  colorScheme: "dark",
+};
+
+// Provider order matters: Saved reads Auth, and both modals (login, location) live inside their providers.
 export default function RootLayout({ children }) {
   return (
     <html lang="en" data-scroll-behavior="smooth">
       <body className={spaceGrotesk.variable}>
         <LocationProvider>
-          <LogoAnimation>
-            <Navbar />
-          </LogoAnimation>
-          <main>{children}</main>
+          <AuthProvider>
+            <SavedProvider>
+              <a className="z-skip-link" href="#main">
+                Skip to content
+              </a>
+              <LogoAnimation>
+                <Navbar />
+              </LogoAnimation>
+              <main id="main" tabIndex={-1}>
+                {children}
+              </main>
+              <Footer />
+              <LocationDialog />
+            </SavedProvider>
+          </AuthProvider>
         </LocationProvider>
       </body>
     </html>
