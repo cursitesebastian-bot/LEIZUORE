@@ -1,11 +1,10 @@
 """Background job dispatch.
 
 Jobs are plain async functions in app/jobs.py, run by an ARQ worker
-(`arq app.jobs.WorkerSettings`). In tests and when JOBS_INLINE=true they run
-immediately in-process, so local development needs no worker.
+(`arq app.jobs.WorkerSettings`). In tests, with JOBS_INLINE=true, and with
+REDIS_URL=fakeredis:// (no worker could share that store) they run immediately
+in-process, so local development needs no worker.
 """
-
-import os
 
 import structlog
 from arq import create_pool
@@ -18,7 +17,8 @@ _pool: ArqRedis | None = None
 
 
 def _inline() -> bool:
-    return get_settings().environment == "test" or os.environ.get("JOBS_INLINE", "").lower() == "true"
+    s = get_settings()
+    return s.environment == "test" or s.jobs_inline or s.redis_url.startswith("fakeredis:")
 
 
 async def enqueue(job: str, *args) -> None:

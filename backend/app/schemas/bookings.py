@@ -1,107 +1,127 @@
+from __future__ import annotations
+
 import uuid
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 
-from app.models import BookingStatus
+from app.models import (
+    BookingStatus,
+    CancelledBy,
+    ListingCategory,
+    PaymentProvider,
+    PaymentStatus,
+    RefundStatus,
+    TicketStatus,
+)
 
 
 class BookingItemIn(BaseModel):
     ticket_type_id: uuid.UUID
-    quantity: int = Field(ge=1, le=10)
+    quantity: int = Field(ge=1, le=50)
 
 
-class BookingCreate(BaseModel):
-    event_id: uuid.UUID
-    items: list[BookingItemIn] = Field(min_length=1, max_length=10)
-
-    @field_validator("items")
-    @classmethod
-    def _unique_tickets(cls, items: list[BookingItemIn]) -> list[BookingItemIn]:
-        if len({i.ticket_type_id for i in items}) != len(items):
-            raise ValueError("List each ticket type once and change its quantity instead.")
-        return items
+class BookingCreateIn(BaseModel):
+    listing_id: uuid.UUID
+    slot_id: uuid.UUID
+    items: list[BookingItemIn] = Field(min_length=1, max_length=20)
+    party_size: int | None = Field(default=None, ge=1, le=100)
 
 
-class EventBrief(BaseModel):
+class BookingListingSummary(BaseModel):
     id: uuid.UUID
     slug: str
     title: str
-    starts_at: datetime | None
-    venue_name: str | None
-    address: str | None
-    cover_image_url: str | None
+    category: ListingCategory
+    cover_image_url: str | None = None
+    venue_name: str | None = None
+    address: str | None = None
+    lat: float | None = None
+    lng: float | None = None
+    is_online: bool
+    online_url: str | None = None
 
 
-class BookingItemOut(BaseModel):
+class BookingSlotSummary(BaseModel):
+    id: uuid.UUID
+    starts_at: datetime
+    ends_at: datetime
+
+
+class BookingTicketOut(BaseModel):
     id: uuid.UUID
     ticket_type_id: uuid.UUID
-    ticket_name: str
-    quantity: int
+    ticket_type_name: str
+    status: TicketStatus
+    admits: int
     unit_price_npr: int
-    qr_token: str | None  # only once the booking is confirmed
-    checked_in_at: datetime | None
+    qr_token: str | None = None
+    short_code: str
+    checked_in_at: datetime | None = None
+
+
+class BookingPaymentSummary(BaseModel):
+    provider: PaymentProvider
+    status: PaymentStatus
+
+
+class BookingRefundSummary(BaseModel):
+    status: RefundStatus
+    amount_npr: int
 
 
 class BookingOut(BaseModel):
     id: uuid.UUID
     status: BookingStatus
     total_npr: int
-    expires_at: datetime | None  # unpaid holds only
+    expires_at: datetime | None = None
+    confirmed_at: datetime | None = None
+    cancelled_at: datetime | None = None
+    cancelled_by: CancelledBy | None = None
+    party_size: int | None = None
+    listing: BookingListingSummary
+    slot: BookingSlotSummary
+    tickets: list[BookingTicketOut]
+    payment: BookingPaymentSummary | None = None
+    refund: BookingRefundSummary | None = None
+    can_cancel: bool
+    refund_if_cancelled_npr: int
     created_at: datetime
-    cancelled_at: datetime | None
-    refund_npr: int  # amount owed back to the attendee (0 if none)
-    event: EventBrief
-    items: list[BookingItemOut]
 
 
-class BookingList(BaseModel):
+class BookingPage(BaseModel):
     items: list[BookingOut]
-    next_cursor: str | None
+    next_cursor: str | None = None
 
 
-class AttendeeRow(BaseModel):
-    """One ticket line of a booking, as an organizer sees it."""
+class SavedIdsOut(BaseModel):
+    ids: list[uuid.UUID]
 
-    id: uuid.UUID  # booking item id
+
+class PaymentInitiateIn(BaseModel):
     booking_id: uuid.UUID
-    attendee_name: str | None
-    attendee_phone: str | None
-    ticket_name: str
-    quantity: int
-    status: BookingStatus
-    total_npr: int
-    checked_in_at: datetime | None
-    qr_token: str | None
-    created_at: datetime
+    provider: PaymentProvider
 
 
-class AttendeeList(BaseModel):
-    items: list[AttendeeRow]
-    next_cursor: str | None
+class PaymentActionOut(BaseModel):
+    type: Literal["redirect", "form_post"]
+    url: str
+    fields: dict[str, str] | None = None
 
 
-class ScanIn(BaseModel):
-    qr_token: str = Field(min_length=10, max_length=200)
-    event_id: uuid.UUID
+class PaymentInitiationOut(BaseModel):
+    payment_id: uuid.UUID
+    provider: PaymentProvider
+    amount_npr: int
+    expires_at: datetime
+    action: PaymentActionOut
 
 
-class ScanOut(BaseModel):
-    result: str  # valid | already_used | invalid | wrong_event
-    attendee_name: str | None = None
-    ticket_name: str | None = None
-    quantity: int | None = None
-    checked_in_at: datetime | None = None
+class PaymentRefreshOut(BaseModel):
+    status: PaymentStatus
+    booking: BookingOut
 
 
-class AnnounceIn(BaseModel):
-    subject: str | None = Field(default=None, max_length=80)
-    message: str = Field(min_length=3, max_length=240)
-
-
-class AnnounceOut(BaseModel):
-    recipients: int
-
-
-class CancelEventIn(BaseModel):
-    reason: str | None = Field(default=None, max_length=200)
+class MockPaymentCompleteIn(BaseModel):
+    outcome: Literal["success", "failure"]

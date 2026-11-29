@@ -1,29 +1,47 @@
 import asyncio
 import os
+from logging.config import fileConfig
 
+import sqlalchemy as sa
 from alembic import context
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from app.config import get_settings
-from app.models import Base
+from app.models import Base, UTCDateTime
 
 config = context.config
+if config.config_file_name is not None and config.attributes.get("configure_logger", True):
+    fileConfig(config.config_file_name, disable_existing_loggers=False)
+
 target_metadata = Base.metadata
 
 
 def _url() -> str:
-    return os.environ.get("DATABASE_URL") or get_settings().database_url
+    """sqlalchemy.url when set programmatically (app/migrations.py), else DATABASE_URL, else the app settings."""
+    return config.get_main_option("sqlalchemy.url") or os.environ.get("DATABASE_URL") or get_settings().database_url
+
+
+def render_item(type_, obj, autogen_context):
+    """Keep generated migrations free of app imports: render our custom column types as plain SQLAlchemy."""
+    if type_ == "type":
+        if isinstance(obj, UTCDateTime):
+            return "sa.DateTime(timezone=True)"
+        if isinstance(obj, sa.JSON) and "postgresql" in (getattr(obj, "_variant_mapping", None) or {}):
+            autogen_context.imports.add("from sqlalchemy.dialects import postgresql")
+            return "sa.JSON().with_variant(postgresql.JSONB(astext_type=sa.Text()), 'postgresql')"
+    return False
 
 
 def run_migrations_offline() -> None:
-    context.configure(url=_url(), target_metadata=target_metadata, literal_binds=True, compare_type=True)
+    context.configure(url=_url(), target_metadata=target_metadata, literal_binds=True, compare_type=True,
+                      render_item=render_item)
     with context.begin_transaction():
         context.run_migrations()
 
 
 def _run(connection) -> None:
     context.configure(connection=connection, target_metadata=target_metadata, compare_type=True,
-                      render_as_batch=connection.dialect.name == "sqlite")
+                      render_item=render_item, render_as_batch=connection.dialect.name == "sqlite")
     with context.begin_transaction():
         context.run_migrations()
 

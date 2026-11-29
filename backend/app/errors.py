@@ -1,6 +1,8 @@
 """Consistent error JSON for every failure:
 
-    {"error": {"code": "event_not_found", "message": "...", "details": [...]}}
+    {"error": {"code": "listing_not_found", "message": "...", "details": null | [...] | {...}}}
+
+Raise AppError (or the helpers below) from services and routers; never return ad-hoc error bodies.
 """
 
 from typing import Any
@@ -36,8 +38,8 @@ def not_found(what: str = "That") -> AppError:
     return AppError(404, "not_found", f"{what} was not found.")
 
 
-def conflict(code: str, message: str) -> AppError:
-    return AppError(409, code, message)
+def conflict(code: str, message: str, details: Any = None) -> AppError:
+    return AppError(409, code, message, details)
 
 
 def _body(code: str, message: str, details: Any = None) -> dict:
@@ -60,7 +62,7 @@ def _plain_message(err: dict) -> str:
     elif kind in ("less_than_equal", "less_than"):
         text = "is too large"
     elif kind == "value_error":
-        text = str(err["msg"]).removeprefix("Value error, ")
+        return str(err["msg"]).removeprefix("Value error, ")  # validators already write a full sentence
     else:
         text = err["msg"][0].lower() + err["msg"][1:]
     return f"{field} {text}".strip() if field else text[:1].upper() + text[1:]

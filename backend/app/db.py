@@ -26,3 +26,11 @@ async def get_session() -> AsyncIterator[AsyncSession]:
     """Request-scoped session. Endpoints commit explicitly; errors roll back."""
     async with get_sessionmaker()() as session:
         yield session
+
+
+async def dispose_engine() -> None:
+    """Close pooled connections; scripts call this before the event loop ends."""
+    global _engine, _sessionmaker
+    if _engine is not None:
+        await _engine.dispose()
+    _engine = _sessionmaker = None
