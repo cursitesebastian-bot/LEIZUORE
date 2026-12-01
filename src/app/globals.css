@@ -8,7 +8,7 @@
 :root {
   color-scheme: dark;
 
-  --z-bg: #000;
+  --z-bg: #111111;
   --z-text: #f7f6f7;
   --z-muted: #aaa7ad; /* AA on black */
   --z-ink: #171519; /* text on white (primary) buttons */
@@ -16,7 +16,7 @@
   --z-line-quiet: rgba(255, 255, 255, 0.16);
   --z-card: rgba(255, 255, 255, 0.04);
   --z-card-hover: rgba(255, 255, 255, 0.075);
-  --z-surface: #121114; /* dialogs, menus and popovers sit on this */
+  --z-surface: #1a1a1a; /* dialogs, menus and popovers sit on this */
   --z-overlay: rgba(0, 0, 0, 0.66);
   --z-accent: linear-gradient(95deg, #cf26c5 10%, #f45165 53%, #ff9a24 94%);
   --z-ok: #4ade80;

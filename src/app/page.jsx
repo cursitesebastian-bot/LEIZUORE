@@ -7,10 +7,10 @@ export default function HomePage() {
   return (
     <>
       <Hero />
-      <HomeListings title="Events &" category="events" href="/events" showLocationNotice />
+      <HomeListings variant="events" />
       <BrowseByVibe/>
-      <HomeListings title="Trending" href="/search" />
-      <HomeListings title="Dine nearby" category="bites" href="/bites" />
+      <HomeListings variant="trending" />
+      <HomeListings variant="dining" />
       <HowItWorks />
       <HostYourEvent />
     </>

@@ -1,6 +1,6 @@
 /* Design tokens for every organizer screen. Child CSS modules read these variables. */
 .host {
-  --bg: #000;
+  --bg: #111;
   --text: #f7f6f7;
   --muted: #aaa7ad;
   --line: rgba(255, 255, 255, 0.26);
