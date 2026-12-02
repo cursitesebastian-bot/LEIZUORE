@@ -1,0 +1,99 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--z-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--z-t-fast) ease,
+    border-color var(--z-t-fast) ease,
+    color var(--z-t-fast) ease,
+    transform var(--z-t-fast) ease,
+    opacity var(--z-t-fast) ease;
+}
+
+.button:hover:not(:disabled):not([aria-disabled="true"]) {
+  transform: translateY(-2px);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.loading {
+  cursor: progress;
+}
+
+.primary {
+  background: #fff;
+  color: var(--z-ink);
+}
+
+.primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: #efebef;
+}
+
+.secondary {
+  border-color: var(--z-line);
+}
+
+.secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.quiet {
+  padding: 0 14px;
+  color: var(--z-muted);
+}
+
+.quiet:hover:not(:disabled):not([aria-disabled="true"]) {
+  color: var(--z-text);
+}
+
+.danger {
+  border-color: rgba(255, 107, 122, 0.5);
+  color: var(--z-bad);
+}
+
+.danger:hover:not(:disabled):not([aria-disabled="true"]) {
+  background: rgba(255, 107, 122, 0.1);
+}
+
+/* Compact, but the tap target stays 44px tall. */
+.small {
+  min-height: 36px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+
+.small::after {
+  position: absolute;
+  inset: -4px 0;
+  content: "";
+}
+
+.full {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: none;
+  }
+}

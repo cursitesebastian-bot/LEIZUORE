@@ -1,0 +1,35 @@
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.sent {
+  margin: 0;
+  color: var(--z-muted);
+  font-size: 14px;
+}
+
+.sent strong {
+  color: var(--z-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.link {
+  display: inline;
+  padding: 12px 0; /* inline padding grows the tap area (44px) without moving the text */
+  border: 0;
+  background: none;
+  color: var(--z-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.codeField input {
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: 0.4em;
+  text-align: center;
+}

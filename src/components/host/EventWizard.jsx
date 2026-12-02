@@ -26,8 +26,9 @@ function Basics({ form, set, errors }) {
   return (
     <>
       <Field label="Event name" value={form.title} onChange={(e) => set({ title: e.target.value })} error={errors.title} maxLength={140} placeholder="Saturday sunrise run" required />
-      <Segmented label="Category" options={CATEGORIES} value={form.category} onChange={(category) => set({ category })} />
+      <Segmented label="Category" options={CATEGORIES} value={form.category} onChange={(category) => set({ category, subtype: category === "shows" ? "music" : "" })} />
       {errors.category && <p className={styles.fieldError} role="alert">{errors.category}</p>}
+      {form.category === "shows" && <Segmented label="Show type" options={[{ value: "music", label: "Music" }, { value: "comedy", label: "Comedy" }, { value: "theatre", label: "Performances" }, { value: "film", label: "Screenings" }, { value: "festival", label: "Festival" }]} value={form.subtype || "music"} onChange={(subtype) => set({ subtype })} />}
       <Field label="Description" multiline maxLength={5000} value={form.description} onChange={(e) => set({ description: e.target.value })} hint="What to expect, who it's for, what to bring. At least 20 characters." />
       <ImageUpload label="Cover image" kind="cover" value={form.cover_image_url} onChange={(cover_image_url) => set({ cover_image_url })} hint="Cropped to the card shape (16:10). JPG, PNG or WebP, up to 5 MB." />
       <div className={styles.gallery}>

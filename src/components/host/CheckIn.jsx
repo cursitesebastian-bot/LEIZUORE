@@ -28,7 +28,7 @@ function ResultPanel({ result, onClose }) {
           ? `${result.attendee_name || "This ticket"} checked in at ${formatWhen(result.checked_in_at)}`
           : result.result === "wrong_event"
             ? "This ticket is for a different event."
-            : "We don't recognise this QR code.";
+            : result.message || "We don't recognise this QR code.";
 
   return (
     <button type="button" className={`${styles.result} ${styles[outcome.tone]}`} onClick={onClose} role="status" aria-live="assertive">

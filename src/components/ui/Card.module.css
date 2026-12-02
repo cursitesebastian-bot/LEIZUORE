@@ -1,0 +1,38 @@
+.card {
+  border: 1px solid var(--z-line-quiet);
+  border-radius: var(--z-radius);
+  background: var(--z-card);
+  box-shadow: var(--z-shadow);
+  color: var(--z-text);
+}
+
+.pad_md {
+  padding: 20px;
+}
+
+.pad_lg {
+  padding: 28px;
+}
+
+.pad_none {
+  padding: 0;
+}
+
+.interactive {
+  transition:
+    transform var(--z-t) var(--z-ease),
+    border-color var(--z-t) ease,
+    background-color var(--z-t) ease;
+}
+
+.interactive:hover {
+  border-color: var(--z-line);
+  background: var(--z-card-hover);
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interactive:hover {
+    transform: none;
+  }
+}

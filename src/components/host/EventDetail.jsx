@@ -31,7 +31,7 @@ function Bookings({ eventId }) {
   const load = useCallback(() => api.listBookings(eventId, { q, limit: 200 }), [eventId, q]);
   const state = useAsync(load);
 
-  const rows = (state.data?.items ?? []).filter((b) => filter === "all" || (filter === "in") === !!b.checked_in_at);
+  const rows = (state.data?.items ?? []).filter((b) => filter === "all" || (filter === "in") === b.checked_in > 0);
   const nothingYet = !state.loading && !state.data?.items.length && !q;
 
   async function exportCsv() {
@@ -95,7 +95,7 @@ function Bookings({ eventId }) {
                   <td data-label="Ticket">{b.ticket_name}</td>
                   <td data-label="Qty">{b.quantity}</td>
                   <td data-label="Paid">{b.total_npr ? formatNpr(b.total_npr) : "Free"}</td>
-                  <td data-label="Checked in">{b.checked_in_at ? formatWhen(b.checked_in_at) : "Not yet"}</td>
+                  <td data-label="Checked in">{b.checked_in > 0 ? `${b.checked_in} of ${b.quantity}` : "Not yet"}</td>
                 </tr>
               ))}
             </tbody>

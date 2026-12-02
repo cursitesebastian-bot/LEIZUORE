@@ -1,39 +1,22 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { api, getSession, onSessionChange } from "@/lib/host/api";
+import { useAuth } from "@/components/auth/AuthProvider";
 import { Skeleton } from "./ui";
 
-const AuthContext = createContext(null);
-export const useHostAuth = () => useContext(AuthContext);
+/** Same shape the organizer screens always used, now backed by the site-wide sign-in. */
+export const useHostAuth = () => {
+  const { status, user, memberships, signOut, refreshUser } = useAuth();
+  return {
+    status,
+    user: user && { ...user, organizer_id: memberships[0]?.host_id ?? null },
+    signOut,
+    refreshUser,
+  };
+};
 
-/** status: "loading" while we check the saved session, then "anon" or "ready". */
 export function HostAuthProvider({ children }) {
-  const [state, setState] = useState({ status: "loading", user: null });
-
-  const refreshUser = useCallback(async () => {
-    if (!getSession()) return setState({ status: "anon", user: null });
-    try {
-      setState({ status: "ready", user: await api.me() });
-    } catch (err) {
-      // Offline should not sign people out; only a rejected session does.
-      setState(err.status === 0 ? (s) => ({ ...s, status: "ready" }) : { status: "anon", user: null });
-    }
-  }, []);
-
-  useEffect(() => {
-    // Deferred so the first state update does not happen synchronously inside the effect.
-    const t = setTimeout(refreshUser, 0);
-    const off = onSessionChange((s) => !s && setState({ status: "anon", user: null }));
-    return () => {
-      clearTimeout(t);
-      off();
-    };
-  }, [refreshUser]);
-
-  const signOut = useCallback(() => api.logout(), []);
-
-  return <AuthContext value={{ ...state, refreshUser, signOut }}>{children}</AuthContext>;
+  return children;
 }
 
 /**

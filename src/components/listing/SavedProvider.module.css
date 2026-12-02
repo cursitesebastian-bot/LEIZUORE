@@ -1,0 +1,25 @@
+.toast {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 250;
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  margin: 0 auto;
+  padding: 12px 18px;
+  border: 1px solid rgba(255, 107, 122, 0.5);
+  border-radius: 999px;
+  background: var(--z-surface);
+  box-shadow: var(--z-shadow);
+  color: var(--z-text);
+  font-size: 14px;
+  animation: rise var(--z-t) var(--z-ease) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

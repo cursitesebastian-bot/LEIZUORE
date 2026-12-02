@@ -1,0 +1,371 @@
+/* Shared card shell */
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--z-line-quiet);
+  border-radius: var(--z-radius);
+  background: var(--z-card);
+  box-shadow: var(--z-shadow);
+  color: var(--z-text);
+  transition:
+    transform var(--z-t) var(--z-ease),
+    border-color var(--z-t) ease;
+}
+
+.card:hover {
+  border-color: var(--z-line);
+  transform: translateY(-2px);
+}
+
+/* The title link covers the whole card; the heart and the book button sit above it. */
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  content: "";
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.card:has(.link:focus-visible) {
+  outline: 2px solid var(--z-focus);
+  outline-offset: 3px;
+}
+
+.title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.when,
+.place {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--z-muted);
+}
+
+.pin {
+  flex: none;
+}
+
+.placeText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.distance {
+  flex: none;
+  white-space: nowrap;
+}
+
+.placeText + .distance::before {
+  margin-right: 6px;
+  content: "·";
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 13px;
+}
+
+.facts:empty {
+  display: none;
+}
+
+.rating {
+  color: var(--z-text);
+  font-weight: 600;
+}
+
+/* Cover with fixed aspect ratio (no layout shift) */
+.cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--ratio, 4 / 3);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--tone-from), var(--tone-to));
+}
+
+.placeholder {
+  color: rgba(255, 255, 255, 0.22);
+  font-size: 56px;
+  font-weight: 500;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  user-select: none;
+}
+
+.posterCover .placeholder {
+  font-size: 84px;
+}
+
+.rowThumb .placeholder {
+  font-size: 28px;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--z-t-slow) var(--z-ease);
+}
+
+.card:hover .image {
+  transform: scale(1.03);
+}
+
+/* Standard and place */
+.media {
+  position: relative;
+}
+
+.badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.save {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 2;
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px 16px;
+}
+
+/* Place (restaurants and cafes) */
+.cuisine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0;
+  color: #d6d3d8;
+  font-size: 13px;
+}
+
+.range {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rangeOn {
+  color: var(--z-text);
+}
+
+.rangeOff {
+  color: rgba(255, 255, 255, 0.28);
+}
+
+.offer {
+  align-self: flex-start;
+  margin: 2px 0 0;
+  padding: 4px 10px;
+  border: 1px dashed var(--z-line);
+  border-radius: 999px;
+  color: var(--z-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.placeFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.openNow,
+.closedNow {
+  font-size: 12px;
+}
+
+.openNow {
+  color: var(--z-ok);
+}
+
+.closedNow {
+  color: var(--z-muted);
+}
+
+.book {
+  position: relative;
+  z-index: 2;
+  margin-left: auto;
+}
+
+/* Poster */
+.poster {
+  aspect-ratio: 2 / 3;
+  height: auto;
+  border-radius: var(--z-radius);
+}
+
+.posterCover {
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+}
+
+.posterShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.6) 40%, rgba(0, 0, 0, 0) 72%);
+}
+
+.posterTop {
+  position: absolute;
+  top: 10px;
+  right: 2px;
+  left: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.posterSave {
+  margin-left: auto;
+  pointer-events: auto;
+}
+
+.posterBody {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: 5px;
+  padding: 16px;
+}
+
+.posterTitle {
+  font-size: 20px;
+  line-height: 1.05;
+}
+
+.poster .facts {
+  margin-top: 4px;
+}
+
+/* Compact row */
+.row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 92px;
+  padding: 8px 4px 8px 8px;
+  border-radius: 20px;
+}
+
+.rowThumb {
+  width: 76px;
+  border-radius: 14px;
+}
+
+.rowBody {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.rowTitle {
+  font-size: 16px;
+}
+
+.rowPrice {
+  font-size: 13px;
+}
+
+.rowSave {
+  position: relative;
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card:hover,
+  .card:hover .image {
+    transform: none;
+  }
+}
+
+.skeleton {
+  pointer-events: none;
+}
+
+/* Opt-in discovery treatment; other cards, including home Events and Trending, stay unchanged. */
+.discovery.card { border: 0; background: #171717; box-shadow: none; }
+.discovery.card:hover { transform: translateY(-2px); }
+.discovery .offer { border: 0; background: #303030; }
+.discovery .facts span, .discovery .badges span, .discovery .posterTop > span, .discovery .save > span, .discovery .posterSave > span { border: 0; }
+.discovery .body { padding: 15px; }
+.discovery.poster { background: #191919; }
+.discovery .book { border: 0; background: #303030; }
+/* Destination-only: District-like posters with details below; dining uses wider photos. */
+.destination.card { overflow: visible; background: transparent; border-radius: 16px; }
+.destination .media { overflow: hidden; border-radius: 16px; }
+.destination.standard .cover { aspect-ratio: 3 / 4; }
+.destination.placeCard .cover { aspect-ratio: 2 / 1; }
+.destination .body { gap: 5px; padding: 12px 2px 4px; }
+.destination .title { font-size: 16px; line-height: 1.25; letter-spacing: -.025em; }
+.destination .when { color: #d8c3cb; font-size: 12px; font-weight: 600; }
+.destination .placeFooter { justify-content: flex-start; }
+.destination .book { margin-left: 0; }
+@media (max-width: 700px) { .destination .title { font-size: 14px; } .destination .body { padding-top: 10px; } .destination .book { padding-inline: 10px; white-space: normal; } }
+@media (prefers-reduced-motion: reduce) { .discovery.card:hover { transform: none; } }

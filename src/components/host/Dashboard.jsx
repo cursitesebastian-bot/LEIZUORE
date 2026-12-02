@@ -3,6 +3,7 @@ import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/host/api";
+import { request } from "@/lib/api";
 import { useAsync } from "@/lib/host/useAsync";
 import { formatNpr, formatWhen, STATUS_LABELS } from "@/lib/host/format";
 import { AsyncView, Button, EmptyState, Notice, PageHeader, Segmented, Skeleton, StatusChip } from "./ui";
@@ -37,7 +38,7 @@ function Stats() {
         <Link className={styles.next} href={`/host/events/${d.next_event.id}`}>
           <span>Next event</span>
           <strong>{d.next_event.title}</strong>
-          <span>{formatWhen(d.next_event.starts_at)} · {d.next_event.tickets_sold} booked</span>
+          <span>{formatWhen(d.next_event.starts_at)}</span>
         </Link>
       )}
       {d && d.verification_status !== "verified" && (
@@ -54,6 +55,7 @@ function Stats() {
 function EventRow({ event, onChanged, onMessage }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
+  const [confirmingFeature, setConfirmingFeature] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function run(action, success) {
@@ -79,6 +81,14 @@ function EventRow({ event, onChanged, onMessage }) {
     if (await run(() => api.cancelEvent(event.id), "Event cancelled. Attendees will be told.")) onChanged();
   }
 
+  async function feature() {
+    const result = await run(
+      () => request(`/host/listings/${encodeURIComponent(event.id)}/featured/test-payment`, { method: "POST", auth: true }),
+      "Test placement activated. No real money was charged.",
+    );
+    if (result) setConfirmingFeature(false);
+  }
+
   return (
     <li className={styles.row}>
       <div className={styles.rowMain}>
@@ -91,7 +101,13 @@ function EventRow({ event, onChanged, onMessage }) {
         <span>{event.tickets_sold} sold</span>
       </div>
       <div className={styles.actions}>
-        {confirming ? (
+        {confirmingFeature ? (
+          <>
+            <span className={styles.confirm}>Simulate a Rs 1,000 payment? The placement ends when the event starts. No real money is charged.</span>
+            <Button loading={busy} onClick={feature}>Confirm test payment</Button>
+            <Button variant="quiet" onClick={() => setConfirmingFeature(false)}>Keep</Button>
+          </>
+        ) : confirming ? (
           <>
             <span className={styles.confirm}>Cancel this event? Paid tickets are refunded.</span>
             <Button variant="danger" loading={busy} onClick={cancel}>Yes, cancel</Button>
@@ -101,6 +117,7 @@ function EventRow({ event, onChanged, onMessage }) {
           <>
             {CAN_EDIT.includes(event.status) && <Button variant="quiet" href={`/host/events/${event.id}/edit`}>Edit</Button>}
             <Button variant="quiet" onClick={duplicate} disabled={busy}>Duplicate</Button>
+            {process.env.NODE_ENV === "development" && event.status === "live" && event.kind === "one_time" && ["events", "shows"].includes(event.category) && <Button variant="quiet" onClick={() => setConfirmingFeature(true)}>Feature event (test)</Button>}
             {["live", "in_review"].includes(event.status) && <Button variant="quiet" onClick={() => setConfirming(true)}>Cancel</Button>}
           </>
         )}

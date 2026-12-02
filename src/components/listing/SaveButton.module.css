@@ -1,0 +1,43 @@
+/* 36px disc to look at inside a 44px tap target */
+.save {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.disc {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition:
+    transform var(--z-t-fast) ease,
+    background-color var(--z-t-fast) ease,
+    color var(--z-t-fast) ease;
+}
+
+.save:hover .disc {
+  background: rgba(0, 0, 0, 0.75);
+  transform: scale(1.06);
+}
+
+.saved .disc {
+  color: #ff6b7a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .save:hover .disc {
+    transform: none;
+  }
+}

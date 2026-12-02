@@ -8,7 +8,6 @@
   width: 100%;
   aspect-ratio: 1;
   max-height: 70vh;
-  border: 1px solid var(--line);
   border-radius: 24px;
   background: var(--card);
   box-shadow: var(--shadow);
@@ -131,7 +130,6 @@
   justify-content: space-between;
   gap: 12px;
   padding: 14px 16px;
-  border: 1px solid var(--line-quiet);
   border-radius: 20px;
   background: var(--card);
 }

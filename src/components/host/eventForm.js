@@ -11,7 +11,7 @@ export const newKey = () => `t${++keySeed}`;
 export const blankTicket = () => ({ key: newKey(), name: "General", price: "", capacity: "50", max_per_user: "4", sales_start: "", sales_end: "", sold: 0 });
 
 export const emptyForm = () => ({
-  title: "", category: "", description: "", cover_image_url: null, gallery_urls: [],
+  title: "", category: "", subtype: "", description: "", cover_image_url: null, gallery_urls: [],
   starts_at: "", ends_at: "", repeat: false, recurrence_rule: "", registration_deadline: "",
   is_online: false, venue_name: "", address: "", lat: "", lng: "",
   paid: false, tickets: [blankTicket()],
@@ -25,7 +25,7 @@ export function fromEvent(e) {
       }))
     : [blankTicket()];
   return {
-    title: e.title ?? "", category: e.category ?? "", description: e.description ?? "",
+    title: e.title ?? "", category: e.category ?? "", subtype: e.subtype ?? "", description: e.description ?? "",
     cover_image_url: e.cover_image_url, gallery_urls: e.gallery_urls ?? [],
     starts_at: isoToInput(e.starts_at), ends_at: isoToInput(e.ends_at),
     repeat: !!e.recurrence_rule, recurrence_rule: e.recurrence_rule ?? "",
@@ -44,6 +44,7 @@ export function toPayload(f) {
   const payload = {
     title: f.title.trim(),
     category: f.category,
+    ...(f.subtype ? { subtype: f.subtype } : {}),
     description: f.description.trim() || null,
     cover_image_url: f.cover_image_url,
     gallery_urls: f.gallery_urls,

@@ -1,0 +1,57 @@
+.block {
+  display: block;
+  max-width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  animation: pulse 1.4s ease-in-out infinite;
+}
+
+.card {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--z-line-quiet);
+  border-radius: var(--z-radius);
+  background: var(--z-card);
+}
+
+.image {
+  width: 100%;
+  border-radius: 0;
+}
+
+.lines {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 16px 18px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.row .lines {
+  padding: 0;
+}
+
+.thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+  }
+}
