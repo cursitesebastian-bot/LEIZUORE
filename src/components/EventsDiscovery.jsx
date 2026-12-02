@@ -50,7 +50,9 @@ function Card({ event }) {
   return (
     <article className={styles.card}>
       <Link href={href(event)} className={styles.cardLink}>
-        <div className={styles.poster} style={posterStyle(event)} />
+        <div className={styles.poster} style={posterStyle(event)}>
+          {event.sample && <span className={styles.sampleBadge}>Sample</span>}
+        </div>
         <p className={styles.date}>{formatWhen(event.starts_at) || "Date to be announced"}</p>
         <h3>{event.title}</h3>
         <div className={styles.cardMeta}>
@@ -237,7 +239,7 @@ export default function EventsDiscovery({ currentTime }) {
         <section className={styles.explore} aria-labelledby="explore-events"><h2 id="explore-events">Explore events</h2><div className={styles.categories}>
           {TYPES.map((item) => <button type="button" key={item.id} aria-pressed={type === item.id} onClick={() => chooseType(item.id)}><span className={`${styles.categoryCircle} ${styles[item.id]}`} aria-hidden="true">{item.icon}</span><strong>{item.label}</strong></button>)}
         </div></section>
-        <section aria-labelledby="all-events"><div className={styles.sectionHeader}><div><h2 id="all-events">All events</h2></div><p>{location ? location.label : "All locations"}</p></div>
+        <section aria-labelledby="all-events"><div className={styles.sectionHeader}><div><p className={styles.eyebrow}>Make plans</p><h2 id="all-events">All events</h2></div><p>{location ? location.label : "All locations"}</p></div>
       
           {filtered.length ? <div className={styles.grid}>{filtered.slice(0, visible).map((event) => <Card key={event.id} event={event} />)}</div> : <p className={styles.message}>Sorry, no events found{location ? ` in ${location.label}` : ""}. Try a different filter or location.</p>}
           <div className={styles.filters} aria-label="Event filters">
