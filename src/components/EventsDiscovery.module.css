@@ -21,8 +21,8 @@
   position: absolute;
   inset: -100px;
   background: #29212c center top / cover no-repeat;
-  filter: blur(300px);
-  opacity: 0.1;
+  filter: blur(85px);
+  opacity: 0.38;
 }
 .glowIn {
   animation: glowIn 700ms ease both;
@@ -264,8 +264,8 @@
   display: grid;
   place-items: center;
   width: clamp(95px, 11vw, 140px);
-  aspect-ratio: 1 /2;
-  border-radius: 50;
+  aspect-ratio: 1;
+  border-radius: 50%;
   color: #45354f;
   font-size: 58px;
   text-shadow: 2px 4px 0 #ffffff9e;
@@ -274,7 +274,7 @@
     inset 0 2px 12px #fff9;
 }
 .music {
-  background: linear-gradient(140deg, #ab639b, #e59bc4);
+  background: linear-gradient(140deg, #f8c5ed, #e59bc4);
 }
 .comedy {
   background: linear-gradient(140deg, #ffe2af, #f0ad9d);
@@ -360,8 +360,8 @@
   margin: 42px auto 0;
   padding: 10px;
   border-radius: 30px;
-  background: #161616f2;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.853);
+  background: #1a191bf2;
+  box-shadow: 0 12px 35px #0009;
 }
 .filters label {
   display: flex;
@@ -376,15 +376,16 @@
   max-width: 125px;
   color: white;
   background: #252428;
-  padding:10px;
-  border-radius: 30px;
+  border: 1px solid #ffffff38;
+  border-radius: 12px;
 }
 .filters button,
 .more button {
   min-height: 44px;
+  border: 1px solid #ffffff40;
   border-radius: 999px;
-  color: #ebeaea;
-  background: #282727;
+  color: #fff;
+  background: transparent;
   padding: 0 16px;
   cursor: pointer;
 }
