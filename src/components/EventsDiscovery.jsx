@@ -15,6 +15,7 @@ const TYPES = [
   { id: "theatre", label: "Performances", icon: "✦" },
   { id: "film", label: "Screenings", icon: "▶" },
 ];
+const DATE_FILTERS = [["today", "Today"], ["tomorrow", "Tomorrow"], ["weekend", "This weekend"]];
 const PAGE_SIZE = 10;
 
 function href(event) {
@@ -63,37 +64,71 @@ function Card({ event }) {
   );
 }
 
-function Featured({ items, promoted, now }) {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const current = items[index % items.length];
-  useEffect(() => {
-    if (paused || items.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => setIndex((value) => (value + 1) % items.length), 6000);
-    return () => window.clearInterval(timer);
-  }, [items.length, paused]);
-  if (!current) return null;
-  const move = (delta) => setIndex((value) => (value + delta + items.length) % items.length);
+function HeroSlide({ event, promoted, now }) {
   return (
-    <section className={styles.featured} aria-label="Featured events" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}>
+    <>
+      <div className={styles.heroBackdrop} style={posterStyle(event)} aria-hidden="true" />
+      <div className={styles.heroContent}>
+        <p className={styles.eyebrow}>{event.sample ? "Sample event" : promoted.has(event.id) && event.starts_at && new Date(event.starts_at) > now ? "Sponsored · test placement" : "Explore events"}</p>
+        <p className={styles.heroDate}>{formatWhen(event.starts_at)}</p>
+        <h2>{event.title}</h2>
+        <p className={styles.heroVenue}>{[event.venue_name, event.city || event.area].filter(Boolean).join(", ")}</p>
+        <p className={styles.heroPrice}>{formatPriceFrom(event) || "Price to be announced"}</p>
+        <Link className={styles.whiteButton} href={href(event)}>{event.sample ? "View sample" : "Book tickets"} <span aria-hidden="true">→</span></Link>
+      </div>
+      <Link href={href(event)} className={styles.heroPoster} style={posterStyle(event)} aria-label={`View ${event.title}`} />
+    </>
+  );
+}
+
+function Featured({ items, promoted, now }) {
+  const [slide, setSlide] = useState({ index: 0, previous: null, direction: 1, sequence: 0 });
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const current = items[slide.index % items.length];
+  function navigate(target, direction) {
+    setSlide((old) => {
+      const currentIndex = old.index % items.length;
+      const nextIndex = (target(currentIndex) + items.length) % items.length;
+      if (nextIndex === currentIndex) return old;
+      return { index: nextIndex, previous: items[currentIndex], direction, sequence: old.sequence + 1 };
+    });
+  }
+  useEffect(() => {
+    if (hovered || focused || items.length < 2) return;
+    const timer = window.setInterval(() => {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      setSlide((old) => ({
+        index: (old.index + 1) % items.length,
+        previous: items[old.index % items.length],
+        direction: 1,
+        sequence: old.sequence + 1,
+      }));
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [items, hovered, focused]);
+  useEffect(() => {
+    if (!slide.previous) return;
+    const timer = window.setTimeout(() => setSlide((old) => ({ ...old, previous: null })), 700);
+    return () => window.clearTimeout(timer);
+  }, [slide.previous, slide.sequence]);
+  if (!current) return null;
+  return (
+    <section className={styles.featured} aria-label="Featured events" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)} onFocus={() => setFocused(true)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}>
       <div className={styles.hero}>
-        <div className={styles.heroBackdrop} style={posterStyle(current)} aria-hidden="true" />
-        <div className={styles.heroContent}>
-          <p className={styles.eyebrow}>{current.sample ? "Sample event" : promoted.has(current.id) && current.starts_at && new Date(current.starts_at) > now ? "Sponsored · test placement" : "Explore events"}</p>
-          <p className={styles.heroDate}>{formatWhen(current.starts_at)}</p>
-          <h2>{current.title}</h2>
-          <p className={styles.heroVenue}>{[current.venue_name, current.city || current.area].filter(Boolean).join(", ")}</p>
-          <p className={styles.heroPrice}>{formatPriceFrom(current) || "Price to be announced"}</p>
-          <Link className={styles.whiteButton} href={href(current)}>{current.sample ? "View sample" : "Book tickets"} <span aria-hidden="true">→</span></Link>
+        {slide.previous && <div className={`${styles.heroSlide} ${styles.outgoing} ${slide.direction > 0 ? styles.exitLeft : styles.exitRight}`} aria-hidden="true" inert>
+          <HeroSlide event={slide.previous} promoted={promoted} now={now} />
+        </div>}
+        <div key={slide.sequence} className={`${styles.heroSlide} ${slide.previous ? (slide.direction > 0 ? styles.enterRight : styles.enterLeft) : ""}`}>
+          <HeroSlide event={current} promoted={promoted} now={now} />
         </div>
-        <Link href={href(current)} className={styles.heroPoster} style={posterStyle(current)} aria-label={`View ${current.title}`} />
         {items.length > 1 && <div className={styles.arrows}>
-          <button type="button" aria-label="Previous featured event" onClick={() => move(-1)}>←</button>
-          <button type="button" aria-label="Next featured event" onClick={() => move(1)}>→</button>
+          <button type="button" aria-label="Previous featured event" onClick={() => navigate((index) => index - 1, -1)}>←</button>
+          <button type="button" aria-label="Next featured event" onClick={() => navigate((index) => index + 1, 1)}>→</button>
         </div>}
       </div>
       {items.length > 1 && <div className={styles.dots} aria-label="Choose a featured event">
-        {items.map((item, i) => <button key={item.id} type="button" aria-label={`Show featured event ${i + 1}`} aria-pressed={i === index % items.length} onClick={() => setIndex(i)} />)}
+        {items.map((item, i) => <button key={item.id} type="button" aria-label={`Show featured event ${i + 1}`} aria-pressed={i === slide.index % items.length} onClick={() => navigate(() => i, i >= slide.index % items.length ? 1 : -1)} />)}
       </div>}
     </section>
   );
@@ -196,16 +231,17 @@ export default function EventsDiscovery({ currentTime }) {
       {state.status === "ready" && state.queryKey === queryKey && <>
         <Featured items={hero} promoted={promoted} now={now} />
         {promotionError && <p className={styles.message} role="alert">{promotionError}</p>}
-        <section className={styles.explore} aria-labelledby="explore-events"><p className={styles.eyebrow}>Find your kind of fun</p><h2 id="explore-events">Explore events</h2><div className={styles.categories}>
+        <section className={styles.explore} aria-labelledby="explore-events"><h2 id="explore-events">Explore events</h2><div className={styles.categories}>
           {TYPES.map((item) => <button type="button" key={item.id} aria-pressed={type === item.id} onClick={() => chooseType(item.id)}><span className={`${styles.categoryCircle} ${styles[item.id]}`} aria-hidden="true">{item.icon}</span><strong>{item.label}</strong></button>)}
         </div></section>
         <section aria-labelledby="all-events"><div className={styles.sectionHeader}><div><p className={styles.eyebrow}>Make plans</p><h2 id="all-events">All events</h2></div><p>{location ? location.label : "All locations"}</p></div>
-          {samples.length > 0 && <p className={styles.sampleNote}>Sample events are fictional previews and cannot be booked.</p>}
+      
           {filtered.length ? <div className={styles.grid}>{filtered.slice(0, visible).map((event) => <Card key={event.id} event={event} />)}</div> : <p className={styles.message}>Sorry, no events found{location ? ` in ${location.label}` : ""}. Try a different filter or location.</p>}
           <div className={styles.filters} aria-label="Event filters">
-            <label>Filters <select aria-label="Event type" value={type} onChange={(e) => { setType(e.target.value); setVisible(PAGE_SIZE); }}><option value="">All types</option>{TYPES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}<option value="nightlife">Nightlife</option></select></label>
-            {[["today", "Today"], ["tomorrow", "Tomorrow"], ["weekend", "This weekend"]].map(([value, label]) => <button key={value} type="button" aria-pressed={date === value} onClick={() => chooseDate(value)}>{label}</button>)}
-            {[["music", "Music"], ["nightlife", "Nightlife"]].map(([value, label]) => <button key={value} type="button" aria-pressed={type === value} onClick={() => chooseType(value)}>{label}</button>)}
+            <label className={styles.typeFilter}><span className={styles.filterLabel}>Filters</span> <select aria-label="Event type" value={type} onChange={(e) => { setType(e.target.value); setVisible(PAGE_SIZE); }}><option value="">All types</option>{TYPES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}<option value="nightlife">Nightlife</option></select></label>
+            <label className={styles.mobileDate}><select aria-label="Event date" value={date} onChange={(e) => { setDate(e.target.value); setVisible(PAGE_SIZE); }}><option value="">All dates</option>{DATE_FILTERS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+            {DATE_FILTERS.map(([value, label]) => <button className={styles.dateChip} key={value} type="button" aria-pressed={date === value} onClick={() => chooseDate(value)}>{label}</button>)}
+            {[["music", "Music"], ["nightlife", "Nightlife"]].map(([value, label]) => <button className={styles.typeChip} key={value} type="button" aria-pressed={type === value} onClick={() => chooseType(value)}>{label}</button>)}
           </div>
           {type === "nightlife" && <p className={styles.sampleNote}>Nightlife is not yet a supported event type.</p>}
           {moreError && <p className={styles.message} role="alert">Couldn&apos;t load more events: {moreError}</p>}
