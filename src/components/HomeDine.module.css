@@ -1,0 +1,11 @@
+.page { max-width: 1280px; margin: 0 auto; padding-inline: 28px; color: #f7f6f7; }
+.page h2 { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 600; letter-spacing: -.05em; }
+.intro { margin: 8px 0 22px; color: #aaa7ad; }
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 31%); gap: 18px; overflow-x: auto; padding: 3px 3px 16px; scroll-snap-type: x proximity; }
+.rail > * { scroll-snap-align: start; }
+.skeleton { min-height: 300px; border-radius: 22px; background: #191919; }
+.message { padding: 28px; border-radius: 20px; background: #151515; color: #d1cdd2; }
+.message button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: #303030; color: #fff; cursor: pointer; font: inherit; }
+.count { color: #aaa7ad; }
+.seeAll a { display: inline-flex; align-items: center; min-height: 44px; color: #f7f6f7; text-decoration: none; font-weight: 600; }
+@media (max-width: 700px) { .page { padding-inline: 18px; } .rail { grid-auto-columns: min(76vw, 310px); gap: 12px; } }

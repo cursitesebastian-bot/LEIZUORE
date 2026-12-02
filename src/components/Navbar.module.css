@@ -1,81 +1,396 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Doppio+One&family=Figtree:ital,wght@0,300..900;1,300..900&family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&family=Sekuya&family=Share+Tech&family=Smooch+Sans:wght@100..900&family=Space+Grotesk:wght@300..700&display=swap');
-/* 4. Minimalist Top Bar Styling */
-.appleLikeNavbar {
-  position: sticky;
-  top: 0;
+/* Header scrolls with the page: a 40px bar everywhere, plus a scrollable category row on phones (see --z-header-h). */
+.header {
+  position: relative;
   z-index: 50;
-  height: 40px;
-  background: #000;
-  color: rgb(205, 204, 204);
+  background: #101010;
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  color: #cdcbd0;
 }
 
-.navbarInner {
-  position: relative;
-  max-width: 1024px;
+.bar {
+  height: 40px;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  max-width: var(--z-page-max);
   height: 100%;
   margin: 0 auto;
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  padding: 0 var(--z-gutter);
 }
 
-.brandLink {
+/* Brand: 24px mark, 44px tap target */
+.brand {
+  position: relative;
   display: inline-flex;
   align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 40px;
+  color: #fff;
   text-decoration: none;
 }
 
-.navLinks {
-  display: flex;
-  align-items: center;
-  gap: 55px;
-  overflow-x: auto;
+.brand::after {
+  position: absolute;
+  inset: -2px 0;
+  content: "";
 }
 
-.navItem {
+.wordmark {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+
+/* Desktop links, centred between brand and actions */
+.barLinks {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.barNav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.barLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  color: #cdcbd0;
   font-size: 12px;
-  color: #d6d5d5;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.15s ease;
+  transition: color var(--z-t-fast) ease;
 }
 
-.navItem:hover,
-.navItem.isActive {
-
-   font-weight: 500;
+.barLink::after {
+  position: absolute;
+  inset: -2px 0;
+  content: "";
 }
 
-.navActions {
+.barLink:hover,
+.barLink.active {
+  color: #fff;
+}
+
+.barLink.active::before {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  left: 14px;
+  height: 1px;
+  background: #fff;
+  content: "";
+}
+
+.actions {
   display: flex;
   align-items: center;
-  gap: 14px;
 }
 
-@media (max-width: 760px) {
-  .navbarInner {
-    gap: 10px;
-    padding: 0 12px;
-  }
-
-  .navLinks {
-    gap: 16px;
-  }
-
-  .navActions {
-    gap: 7px;
-  }
+/* Icon links: 44px wide, bar-high, with a 2px extension to reach 44px tall */
+.iconButton {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  color: #cdcbd0;
+  transition: color var(--z-t-fast) ease;
 }
 
-.iconBtn {
+.iconButton::after {
+  position: absolute;
+  inset: -2px 0;
+  content: "";
+}
+
+.iconButton:hover {
+  color: #fff;
+}
+
+.hostLink {
+  position: relative;
+  display: none;
+  align-items: center;
+  height: 40px;
+  padding: 0 10px;
+  color: var(--z-muted);
+  font-size: 12px;
   text-decoration: none;
-  font-size: 14px;
-  line-height: 1;
+  white-space: nowrap;
+  transition: color var(--z-t-fast) ease;
 }
 
+.hostLink::after {
+  position: absolute;
+  inset: -2px 0;
+  content: "";
+}
 
+.hostLink:hover {
+  color: #fff;
+}
+
+@media (min-width: 1000px) {
+  .hostLink {
+    display: inline-flex;
+  }
+}
+
+/* Account */
+.account {
+  position: relative;
+  margin-left: 4px;
+}
+
+.accountSlot {
+  display: inline-block;
+  width: 64px;
+  height: 28px;
+  margin-left: 4px;
+}
+
+.signIn {
+  position: relative;
+  height: 28px;
+  margin-left: 4px;
+  padding: 0 14px;
+  border: 1px solid var(--z-line);
+  border-radius: 999px;
+  background: transparent;
+  color: #f2f0f3;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--z-t-fast) ease;
+}
+
+.signIn::after {
+  position: absolute;
+  inset: -8px -3px;
+  content: "";
+}
+
+.signIn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.avatarButton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.avatarButton::after {
+  position: absolute;
+  inset: -2px 0;
+  content: "";
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--z-line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color var(--z-t-fast) ease;
+}
+
+.avatarButton:hover .avatar,
+.avatarButton[aria-expanded="true"] .avatar {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  width: min(248px, calc(100vw - 24px));
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--z-surface);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+  color: var(--z-text);
+  animation: drop var(--z-t-fast) var(--z-ease) both;
+}
+
+.identity {
+  margin: 0;
+  padding: 10px 12px 8px;
+  overflow: hidden;
+  color: var(--z-muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--z-text);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--z-t-fast) ease;
+}
+
+.menuItem:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.divider {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--z-line-quiet);
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+/* Phones and small tablets: links move to a second row under the bar */
+.rowWrap {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .barLinks {
+    display: none;
+  }
+
+  .inner {
+    grid-template-columns: auto 1fr;
+    gap: 8px;
+    padding: 0 12px 0 20px;
+  }
+
+  .actions {
+    justify-content: flex-end;
+  }
+
+  .rowWrap {
+    display: block;
+    border-top: 1px solid rgba(241, 239, 239, 0.06);
+  }
+
+  .rowNav {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 36px;
+    padding: 0 8px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+  }
+
+  .rowNav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .rowLink {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 36px;
+    padding: 0 14px;
+    color: #cdcbd0;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  /* 36px row, 44px tap target */
+  .rowLink::after {
+    position: absolute;
+    inset: -4px 0;
+    content: "";
+  }
+
+  .rowLink.active {
+    color: #fff;
+  }
+
+  .rowLink.active::before {
+    position: absolute;
+    right: 14px;
+    bottom: 3px;
+    left: 14px;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+    content: "";
+  }
+}
+
+@media (max-width: 440px) {
+  .wordmark {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .inner {
+    padding: 0 4px 0 12px;
+  }
+
+  .signIn {
+    padding: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}

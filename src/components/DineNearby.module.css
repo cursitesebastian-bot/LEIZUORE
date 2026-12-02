@@ -10,7 +10,24 @@
 }
 
 .header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px;
   margin-bottom: 20px;
+}
+.seeAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: #f7f6f7;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.seeAll:focus-visible, .cardLink:focus-visible, .cardTitleLink:focus-visible, .reserveButton:focus-visible, .retry:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
 }
 .heading {
   margin: 0;
@@ -45,6 +62,7 @@
   min-width: 0;
   overflow: hidden;
   border-radius: 18px;
+  border: 1px solid rgba(255,255,255,.16);
   background: #0b0b0b;
   scroll-snap-align: start;
 }
@@ -57,7 +75,8 @@
 
 .image {
   position: relative;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
+  background-color: #39343b;
   background-image: var(--restaurant-image);
   background-position: center;
   background-size: cover;
@@ -125,10 +144,19 @@
   color: #d6d3d8;
   font-size: 11px;
 }
+.offer {
+  margin: 10px 0 0;
+  color: #d6d3d8;
+  font-size: 12px;
+  line-height: 1.4;
+}
 
 .reserveButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   margin-top: 13px;
   border: 0;
   border-radius: 999px;
@@ -138,6 +166,7 @@
   font: inherit;
   font-size: 12px;
   font-weight: 700;
+  text-decoration: none;
 }
 
 .reserveButton:hover {
@@ -153,6 +182,30 @@
   margin: 0;
   color: #aaa7ad;
   font-size: 14px;
+}
+
+.loading {
+  display: flex;
+  gap: 16px;
+  overflow: hidden;
+}
+
+.skeleton {
+  flex: 0 0 min(280px, 78vw);
+  min-height: 300px;
+  border-radius: 18px;
+  background: #222;
+}
+
+.retry {
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .overlay {

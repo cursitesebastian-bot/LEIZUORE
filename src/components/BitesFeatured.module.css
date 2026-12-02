@@ -1,0 +1,26 @@
+.section { margin: 0 0 56px; }
+.rail { display: grid; grid-auto-flow: column; grid-auto-columns: min(100%, 1120px); gap: 18px; overflow-x: auto; padding: 3px 3px 12px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+.feature { min-width: 0; min-height: 340px; display: grid; grid-template-columns: 44% 56%; overflow: hidden; border: 1px solid rgba(255,255,255,.16); border-radius: 24px; background: #171719; color: #f7f6f7; text-decoration: none; scroll-snap-align: start; }
+.copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 36px 40px; }
+.kicker { color: #c8c5ca; font-size: 12px; text-transform: uppercase; letter-spacing: .09em; }
+.copy h2 { margin: 14px 0 !important; font-size: clamp(30px, 4vw, 52px) !important; line-height: 1.06; letter-spacing: -.055em !important; overflow-wrap: anywhere; }
+.copy p { margin: 3px 0; color: #d4d0d5; font-size: 14px; line-height: 1.5; }
+.action { display: inline-flex; align-items: center; gap: 16px; min-height: 44px; margin-top: 20px; padding: 0 20px; border-radius: 999px; background: #f7f6f7; color: #171519; font-size: 13px; font-weight: 600; }
+.image { display: grid; place-items: center; min-height: 100%; background: #29272a; color: #aaa7ad; font-size: 68px; }
+.image img { width: 100%; height: 100%; min-height: 340px; object-fit: cover; }
+.hint { margin: 5px 3px 0; color: #aaa7ad; font-size: 12px; }
+.skeleton { height: 340px; margin-bottom: 56px; border-radius: 24px; background: #19191b; }
+.message { margin-bottom: 36px; padding: 20px; border: 1px solid rgba(255,255,255,.16); border-radius: 20px; }
+.message button { min-height: 44px; padding: 0 18px; border: 1px solid rgba(255,255,255,.26); border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+.feature:focus-visible, .message button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (max-width: 700px) {
+  .section { margin-bottom: 36px; }
+  .rail { grid-auto-columns: 91%; gap: 12px; }
+  .feature { min-height: 245px; grid-template-columns: 55% 45%; border-radius: 20px; }
+  .copy { padding: 20px; }
+  .copy h2 { font-size: clamp(23px, 6vw, 32px) !important; }
+  .copy p { font-size: 12px; }
+  .action { margin-top: 12px; padding: 0 14px; }
+  .image img { min-height: 245px; }
+  .skeleton { height: 245px; margin-bottom: 36px; }
+}

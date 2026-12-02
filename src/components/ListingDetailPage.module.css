@@ -1,0 +1,30 @@
+.page { max-width: 1200px; margin: 0 auto; padding: 64px 28px 110px; color: #f7f6f7; }
+.page a { color: inherit; }
+.back, .muted { color: #aaa7ad !important; }
+.columns { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 64px; align-items: start; margin-top: 28px; }
+.cover { width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 24px; background: #1a1a1a; }
+.cover img { width: 100%; height: 100%; object-fit: cover; }
+.eyebrow { margin: 32px 0 8px; color: #aaa7ad; text-transform: uppercase; letter-spacing: .08em; font-size: 13px; }
+.page h1 { font-size: clamp(42px, 7vw, 70px); letter-spacing: -.06em; line-height: 1.03; font-weight: 600; margin: 0 0 18px; }
+.page h2 { font-size: 24px; letter-spacing: -.04em; font-weight: 600; }
+.page section { margin-top: 45px; border-top: 1px solid rgba(255,255,255,.16); padding-top: 15px; }
+.page p, .page li { line-height: 1.65; }
+.description { white-space: pre-wrap; }
+.gallery { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.gallery img { width: 100%; border-radius: 18px; }
+.booking { position: sticky; top: 96px; border: 1px solid rgba(255,255,255,.2); border-radius: 24px; padding: 24px; background: #111; }
+.booking h2 { margin: 0 0 18px; }
+.booking label { display: grid; gap: 7px; margin: 16px 0; color: #ccc; }
+.formFields { min-width: 0; margin: 0; padding: 0; border: 0; }
+.fieldset { margin: 20px 0; border: 1px solid #777; border-radius: 12px; }
+.booking .checkLabel { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; }
+.booking .checkLabel input { width: 20px; min-height: 20px; }
+.booking select, .booking input, .booking textarea { min-height: 44px; padding: 10px; border-radius: 9px; border: 1px solid #777; background: #1e1e1e; color: #fff; width: 100%; font: inherit; }
+.primary, .page button { min-height: 48px; border: 0; border-radius: 999px; padding: 12px 20px; background: #fff; color: #000; font: inherit; font-weight: 600; cursor: pointer; }
+.primary { width: 100%; }
+.primary:disabled { opacity: .45; cursor: not-allowed; }
+.page :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.ticket { border-top: 1px solid #555; margin-top: 18px; padding-top: 18px; }
+.ticket svg { background: white; padding: 10px; border-radius: 8px; }
+.skeleton { height: 300px; background: #222; border-radius: 24px; }
+@media (max-width: 760px) { .page { padding: 36px 18px 80px; } .columns { display: flex; flex-direction: column; gap: 30px; } .booking { width: 100%; position: static; } }

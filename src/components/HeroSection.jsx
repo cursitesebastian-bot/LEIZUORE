@@ -28,7 +28,7 @@ export default function HeroSection() {
                   <span className={styles.posterNote}>{activity.note}</span>
                   <Link
                     className={styles.posterLink}
-                    href={`/Activities#${activity.id}`}
+                    href={activity.id === "running" ? "/fitness" : activity.id === "music" ? "/shows" : "/activities"}
                     aria-label={`View ${activity.title.replace("\n", " ")}`}
                   >
                     View activity
@@ -50,7 +50,7 @@ export default function HeroSection() {
           From run clubs to launch parties and live shows,<br/> find your next
           favorite moment.
         </p>
-        <Link className={styles.cta} href="/Events">
+        <Link className={styles.cta} href="/events">
           Explore events
         </Link>
       </div>

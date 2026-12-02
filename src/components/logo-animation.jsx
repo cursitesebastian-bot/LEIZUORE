@@ -80,10 +80,10 @@ export default function LogoAnimation({ children }) {
 
   return (
     <>
-      <div className={hideNavbar ? styles.navbarHidden : undefined}>{children}</div>
+      <div className={hideNavbar ? styles.navbarHidden : styles.navbarSlot}>{children}</div>
       {showOverlay && (
         <div
-          aria-label="Leizoure logo animation"
+          aria-label="ZOURE logo animation"
           className={`${styles.overlay}${phase === "leaving" ? ` ${styles.leaving}` : ""}`}
           role="status"
         >

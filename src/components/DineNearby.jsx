@@ -184,7 +184,7 @@ export default function DineNearby() {
                     <p className={styles.venue}>{restaurant.venue}</p>
                     <div className={styles.meta}>
                       {distance && <span>{distance}</span>}
-                      <span>{restaurant.price} per person</span>
+                      <span>{restaurant.price}per person</span>
                     </div>
                     <button
                       className={styles.reserveButton}

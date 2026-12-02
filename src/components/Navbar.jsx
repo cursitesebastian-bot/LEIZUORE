@@ -1,54 +1,51 @@
-"use client";
+import { Suspense } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import AccountMenu from "./AccountMenu";
+import BrandMark from "./BrandMark";
 import LocationPicker from "./LocationPicker";
+import ActiveNavLinks, { NavLinks } from "./NavLinks";
+import { HeartIcon, SearchIcon } from "./ui/icons";
 import styles from "./Navbar.module.css";
-const navItems = [
-  { label: "Events", href: "/Events" },
-  { label: "Activities", href: "/Activities" },
-  { label: "fitness", href: "/fitness" },
-  { label: "Shows", href: "/shows" },
-  { label: "Bites" , href: "/Bites"},
-]
 
+/**
+ * The sticky site header: a 40px bar (brand, five category links, location, search, saved, quiet "Host
+ * your event", account) and, on phones, a scrollable row of the five categories under it.
+ * Server component; only the pieces that need the browser are client components.
+ */
 export default function Navbar() {
-  const pathname = usePathname();
-
   return (
-    <>
-    <div className={styles.appleLikeNavbar}>
-      <div className={styles.navbarInner}>
-        <Link href="/" className={styles.brandLink} aria-label="Leizoure Home">
-          <svg width="24" height="24" viewBox="0 0 48 48" fill="none" aria-hidden="true">
-            <rect width="48" height="48" rx="16" fill="" />
-            <path d="M11.5 33.5c4.6-1.8 8.2-5.4 10.6-10.5 1.8-3.8 4.4-5.5 7.6-5.5" stroke="#ffffff" strokeLinecap="round" strokeWidth="3.4" />
-            <path d="M25.5 34v-6.5M31 34v-11M36.5 34v-4.5"  stroke="#ffffff" strokeLinecap="round"  strokeWidth="3.2"/>
-            <circle cx="35.5" cy="13.5" r="4.2" fill="#ffffff" />
-          </svg>
-        </Link>
-        <nav className={styles.navLinks} aria-label="Primary navigation">
-          {navItems.map((item) => {
-            const isActive = pathname === item.href;
-            return (
-              <Link key={item.href} href={item.href} className={`${styles.navItem} ${isActive ? styles.isActive : ""}`}>
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className={styles.navActions}>
-          <LocationPicker />
-          <Link href="/search" className={styles.iconBtn} aria-label="Search">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"width="24"height="24" fill="none">            <circle cx="21" cy="21" r="12" stroke="currentColor" strokeWidth="3.2"/>
-             <path d="M30 30L40 40" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" />
-            </svg>
+    <header className={styles.header}>
+      <div className={styles.bar}>
+        <div className={styles.inner}>
+          <Link href="/" className={styles.brand} aria-label="ZOURE home">
+            <BrandMark size={24} />
+            <span className={styles.wordmark}>ZOURE</span>
           </Link>
-          <Link href="/saved" className={styles.iconBtn} aria-label="Saved">
-            
-          </Link>
+
+          <div className={styles.barLinks}>
+            <Suspense fallback={<NavLinks variant="bar" />}>
+              <ActiveNavLinks variant="bar" />
+            </Suspense>
+          </div>
+
+          <div className={styles.actions}>
+            <LocationPicker />
+            <Link href="/search" className={styles.iconButton} aria-label="Search">
+              <SearchIcon size={20} />
+            </Link>
+            <Link href="/account/saved" className={styles.iconButton} aria-label="Saved">
+              <HeartIcon size={20} />
+            </Link>
+            <AccountMenu />
+          </div>
         </div>
       </div>
-    </div>
-  </>
+
+      <div className={styles.rowWrap}>
+        <Suspense fallback={<NavLinks variant="row" />}>
+          <ActiveNavLinks variant="row" />
+        </Suspense>
+      </div>
+    </header>
   );
 }

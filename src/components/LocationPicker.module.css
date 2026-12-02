@@ -1,149 +1,138 @@
-.locationPicker {
+/* Navbar trigger: 28px to look at, 44px to tap (the ::after) */
+.trigger {
   position: relative;
-}
-
-.locationButton {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   max-width: 150px;
-  padding: 6px 9px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--z-line-quiet);
   border-radius: 999px;
   background: transparent;
   color: #e4e1e4;
-  cursor: pointer;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--z-t-fast) ease;
 }
 
-.locationButton svg {
-  width: 15px;
-  height: 15px;
-  flex: 0 0 auto;
+.trigger::after {
+  position: absolute;
+  inset: -8px -3px;
+  content: "";
 }
 
-.locationButton span {
+.trigger svg {
+  flex: none;
+}
+
+.trigger span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.locationButton:hover,
-.locationButton:focus-visible {
-  border-color: #ff9a54;
-  outline: none;
-}
-
-.locationDialog {
-  position: absolute;
-  top: calc(100% + 12px);
-  right: 0;
-  z-index: 60;
-  width: min(340px, calc(100vw - 24px));
-  padding: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 16px;
-  background: #1d1b1d;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.42);
-  color: #f7f6f7;
-}
-
-.locationDialog h2 {
-  margin: 0;
-  font-size: 18px;
-}
-
-.locationDialog > p {
-  margin: 6px 0 16px;
-  color: #aaa7ad;
-  font-size: 12px;
-  line-height: 1.5;
-}
-
-.locationDialog form {
-  display: grid;
-  gap: 12px;
-}
-
-.locationDialog label {
-  display: grid;
-  gap: 6px;
-  color: #d7d4d7;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.locationDialog select,
-.locationDialog input {
-  width: 100%;
-  min-height: 40px;
-  padding: 0 10px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  background: #292629;
-  color: #fff;
-  font: inherit;
-  font-size: 13px;
-}
-
-.locationDialog select:disabled {
-  color: #858085;
-  cursor: not-allowed;
-}
-
-.actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.actions button {
-  min-height: 36px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  cursor: pointer;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.cancelButton {
-  background: transparent;
-  color: #d7d4d7;
-}
-
-.saveButton {
-  background: #fff;
-  color: #171519;
-}
-
-.saveButton:disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-.error {
-  margin: 0;
-  color: #ff9292;
-  font-size: 12px;
-}
-
-.locationDialog .privacyNote {
-  margin: 12px 0 0;
-  font-size: 11px;
+.trigger:hover {
+  border-color: var(--z-line);
 }
 
 @media (max-width: 640px) {
-  .locationButton {
-    max-width: 112px;
-    padding: 5px 7px;
-    font-size: 10px;
-  }
-
-  .locationDialog {
-    right: -88px;
+  .trigger {
+    max-width: 118px;
+    padding: 0 8px;
   }
 }
+
+@media (max-width: 380px) {
+  .trigger {
+    max-width: 96px;
+  }
+}
+
+/* Dialog content */
+.stack {
+  display: grid;
+  gap: 16px;
+}
+
+.list {
+  display: grid;
+  gap: 2px;
+  max-height: min(300px, 36dvh);
+  margin: 0;
+  padding: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--z-line-quiet);
+  border-radius: var(--z-radius-sm);
+  list-style: none;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--z-text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--z-t-fast) ease;
+}
+
+.option:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.option[aria-current="true"] {
+  background: rgba(255, 255, 255, 0.1);
+  font-weight: 600;
+}
+
+.empty {
+  margin: 0;
+  padding: 12px 4px;
+  color: var(--z-muted);
+  font-size: 14px;
+}
+
+.other {
+  display: grid;
+  gap: 12px;
+  padding-top: 4px;
+  border-top: 1px solid var(--z-line-quiet);
+}
+
+.otherToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--z-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.form {
+  display: grid;
+  gap: 14px;
+}
+
+/* The location control in the shared header uses a surface, not an outline. */
+.trigger { border: 0; background: #252525; }
+.trigger:hover { background: #333; }
