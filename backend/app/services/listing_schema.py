@@ -56,6 +56,22 @@ CUISINE_OPTIONS = [
     {"value": "Bar & Grill", "label": "Bar & Grill"},
 ]
 
+DINING_STYLE_OPTIONS = [
+    {"value": "Family dining", "label": "Family dining"},
+    {"value": "Pub & bar", "label": "Pub & bar"},
+    {"value": "Fine dining", "label": "Fine dining"},
+    {"value": "Rooftop", "label": "Rooftop"},
+    {"value": "Outdoor seating", "label": "Outdoor seating"},
+    {"value": "Live music", "label": "Live music"},
+]
+
+VIDEO_FIELD = {"key": "video_url", "label": "Poster video link (mp4, optional)", "type": "text", "required": False}
+
+DINING_FIELDS = [VIDEO_FIELD,
+    {"key": "dining_style", "label": "Dining style", "type": "multiselect", "required": False, "options": DINING_STYLE_OPTIONS},
+    {"key": "seats", "label": "Seating capacity", "type": "number", "min": 1, "max": 5000, "unit": "seats", "required": False},
+]
+
 PRICE_RANGE_OPTIONS = [
     {"value": "1", "label": "Rs · Budget"},
     {"value": "2", "label": "Rs Rs · Moderate"},
@@ -358,6 +374,7 @@ CATEGORIES_SPEC: list[dict[str, Any]] = [
                     {"key": "genre", "label": "Genre", "type": "select", "required": False, "options": GENRE_OPTIONS},
                     {"key": "language", "label": "Language", "type": "select", "required": False, "options": LANGUAGE_OPTIONS},
                     {"key": "doors_open", "label": "Doors open", "type": "time", "required": False},
+                    VIDEO_FIELD,
                     {"key": "lineup", "label": "Lineup", "type": "lineup", "required": False},
                 ],
             },
@@ -371,6 +388,7 @@ CATEGORIES_SPEC: list[dict[str, Any]] = [
                     {"key": "genre", "label": "Style", "type": "select", "required": False, "options": GENRE_OPTIONS},
                     {"key": "language", "label": "Language", "type": "select", "required": False, "options": LANGUAGE_OPTIONS},
                     {"key": "doors_open", "label": "Doors open", "type": "time", "required": False},
+                    VIDEO_FIELD,
                     {"key": "lineup", "label": "Comedians", "type": "lineup", "required": False},
                 ],
             },
@@ -384,6 +402,7 @@ CATEGORIES_SPEC: list[dict[str, Any]] = [
                     {"key": "genre", "label": "Genre", "type": "select", "required": False, "options": GENRE_OPTIONS},
                     {"key": "language", "label": "Language", "type": "select", "required": False, "options": LANGUAGE_OPTIONS},
                     {"key": "doors_open", "label": "Doors open", "type": "time", "required": False},
+                    VIDEO_FIELD,
                     {"key": "lineup", "label": "Cast & director", "type": "lineup", "required": False},
                 ],
             },
@@ -397,6 +416,7 @@ CATEGORIES_SPEC: list[dict[str, Any]] = [
                     {"key": "genre", "label": "Genre", "type": "select", "required": False, "options": GENRE_OPTIONS},
                     {"key": "language", "label": "Language", "type": "select", "required": False, "options": LANGUAGE_OPTIONS},
                     {"key": "doors_open", "label": "Doors open", "type": "time", "required": False},
+                    VIDEO_FIELD,
                     _f_duration(required=False),
                 ],
             },
@@ -410,6 +430,7 @@ CATEGORIES_SPEC: list[dict[str, Any]] = [
                     {"key": "genre", "label": "Genre", "type": "select", "required": False, "options": GENRE_OPTIONS},
                     {"key": "language", "label": "Language", "type": "select", "required": False, "options": LANGUAGE_OPTIONS},
                     {"key": "doors_open", "label": "Doors open", "type": "time", "required": False},
+                    VIDEO_FIELD,
                     {"key": "lineup", "label": "Lineup", "type": "lineup", "required": False},
                 ],
             },
@@ -429,6 +450,7 @@ CATEGORIES_SPEC: list[dict[str, Any]] = [
                     {"key": "cuisines", "label": "Cuisines", "type": "multiselect", "required": True, "options": CUISINE_OPTIONS},
                     {"key": "price_range", "label": "Price range", "type": "select", "required": True, "options": PRICE_RANGE_OPTIONS},
                     {"key": "offers", "label": "Offers & specials", "type": "list", "required": False},
+                    *DINING_FIELDS,
                     {"key": "menu_images", "label": "Menu photos", "type": "images", "required": False},
                 ],
             },
@@ -442,6 +464,7 @@ CATEGORIES_SPEC: list[dict[str, Any]] = [
                     {"key": "cuisines", "label": "Style & menu", "type": "multiselect", "required": True, "options": CUISINE_OPTIONS},
                     {"key": "price_range", "label": "Price range", "type": "select", "required": True, "options": PRICE_RANGE_OPTIONS},
                     {"key": "offers", "label": "Offers & specials", "type": "list", "required": False},
+                    *DINING_FIELDS,
                     {"key": "menu_images", "label": "Menu photos", "type": "images", "required": False},
                 ],
             },
@@ -455,6 +478,7 @@ CATEGORIES_SPEC: list[dict[str, Any]] = [
                     {"key": "cuisines", "label": "Food & drinks", "type": "multiselect", "required": False, "options": CUISINE_OPTIONS},
                     {"key": "price_range", "label": "Price range", "type": "select", "required": True, "options": PRICE_RANGE_OPTIONS},
                     {"key": "offers", "label": "Happy hours & offers", "type": "list", "required": False},
+                    *DINING_FIELDS,
                     {"key": "menu_images", "label": "Menu photos", "type": "images", "required": False},
                 ],
             },
@@ -674,9 +698,14 @@ def extract_highlights(attributes: dict[str, Any] | None) -> dict[str, Any]:
     """Build the compact `highlights` dict on ListingCard from attributes."""
     attrs = attributes or {}
     out: dict[str, Any] = {}
-    for key in ("difficulty", "cuisines", "level", "language", "genre", "offers"):
+    for key in ("difficulty", "cuisines", "level", "language", "genre", "offers", "dining_style", "video_url"):
         if attrs.get(key):
             out[key] = attrs[key]
+    if attrs.get("seats") is not None:
+        try:
+            out["seats"] = int(attrs["seats"])
+        except (TypeError, ValueError):
+            pass
     if attrs.get("price_range") is not None:
         try:
             out["price_range"] = int(attrs["price_range"])

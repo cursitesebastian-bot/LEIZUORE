@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import get_settings
 from app.errors import install_error_handlers
-from app.routers import account, auth, bookings, hosts, listings, meta, uploads
+from app.routers import account, auth, bookings, featured, hosts, listings, meta, uploads
 
 
 def configure_logging() -> None:
@@ -70,6 +70,7 @@ def create_app() -> FastAPI:
     api.include_router(listings.router)
     api.include_router(meta.router)
     api.include_router(bookings.router)
+    api.include_router(featured.router)
     api.include_router(hosts.hosts_router)
     api.include_router(hosts.host_listing_router)
     app.include_router(api)

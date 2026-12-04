@@ -335,6 +335,18 @@ class HostMember(Base):
 
 
 # ----------------------------------------------------------------- listings
+class FeaturedPlacement(Base):
+    """A development-only simulated placement; never represents a real payment."""
+
+    __tablename__ = "featured_placements"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    listing_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("listings.id", ondelete="CASCADE"), unique=True)
+    purchased_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    amount_npr: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+
 class Listing(Base):
     """Something a host offers: an event, activity, class, show or restaurant.
 
