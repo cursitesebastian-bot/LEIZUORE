@@ -1,7 +1,5 @@
 .section {
   padding: 28px 0 34px;
-  overflow: hidden;
-  background: #111111;
   color: #fff;
 }
 
@@ -99,7 +97,7 @@
   min-width: 0;
   overflow: hidden;
   border-radius: 16px;
-  background: #151515;
+  background: #000000;
   scroll-snap-align: start;
 }
 

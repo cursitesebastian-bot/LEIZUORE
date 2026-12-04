@@ -10,9 +10,6 @@ export default function BrowseByVibe() {
           <h2 className={styles.heading} id="vibe-title">
             Browse by vibe
           </h2>
-          <p className={styles.subheading}>
-            Pick a mood and see what&apos;s on near you.
-          </p>
         </header>
 
         <div className={styles.tiles}>

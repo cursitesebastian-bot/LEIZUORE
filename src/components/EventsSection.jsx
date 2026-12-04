@@ -136,14 +136,10 @@ export default function EventsSection() {
       {status === "error" && (
         <p className={styles.message} role="alert">{currentFeed?.error}</p>
       )}
-      {status === "idle" && (
-        <p className={styles.message}>
-          The demo listings are in Lalitpur. Set Lalitpur in the top bar to see all 10.
-        </p>
-      )}
+      
       {status === "ready" && events.length === 0 && (
         <p className={styles.message}>
-          There are no demo listings in {location.province} yet.
+          There are no events in {location.province} yet.
         </p>
       )}
       {status === "ready" && events.length > 0 && (
@@ -165,15 +161,6 @@ export default function EventsSection() {
               <div className={styles.eventDetails}>
                 <h3>{event.title}</h3>
                 <p className={styles.venue}>
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path
-                      d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                    />
-                    <circle cx="12" cy="10" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-                  </svg>
                   <span>{event.venue}, {event.city}</span>
                 </p>
                 <time dateTime={event.startsAt}>{formatEventDate(event.startsAt)}</time>

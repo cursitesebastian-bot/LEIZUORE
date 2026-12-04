@@ -1,0 +1,67 @@
+.loader {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  min-height: 70vh;
+  color: #aaa7ad;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: appear 300ms 150ms ease forwards;
+}
+.loader p {
+  margin: 0;
+}
+.waves {
+  position: relative;
+  width: 160px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: #000;
+}
+.wave {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 56' preserveAspectRatio='none'%3E%3Cpath fill='%23cf26c5' d='M0 28C20 8 60 8 80 28S140 48 160 28V56H0Z'/%3E%3C/svg%3E")
+    0 0 / 50% 100% repeat-x;
+  opacity: 0.9;
+  animation: slide 1.8s linear infinite;
+}
+.second {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 56' preserveAspectRatio='none'%3E%3Cpath fill='%23f45165' d='M0 28C20 8 60 8 80 28S140 48 160 28V56H0Z'/%3E%3C/svg%3E");
+  height: 78%;
+  opacity: 0.85;
+  animation-duration: 2.6s;
+  animation-direction: reverse;
+}
+.third {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 56' preserveAspectRatio='none'%3E%3Cpath fill='%23ff9a24' d='M0 28C20 8 60 8 80 28S140 48 160 28V56H0Z'/%3E%3C/svg%3E");
+  height: 52%;
+  opacity: 0.9;
+  animation-duration: 3.4s;
+}
+@keyframes slide {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes appear {
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave {
+    animation: none;
+  }
+  .loader {
+    animation-duration: 1ms;
+  }
+}

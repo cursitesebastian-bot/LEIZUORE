@@ -102,7 +102,7 @@ export default function HostYourEvent() {
               ))}
             </ul>
             <div className={styles.actions}>
-              <Link className={styles.primary} href="/host">
+              <Link className={styles.primary} href="/host" target="_blank" rel="noopener">
                 Start hosting
               </Link>
               <a className={styles.secondary} href="#host-how-it-works">

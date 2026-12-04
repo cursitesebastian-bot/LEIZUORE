@@ -14,7 +14,19 @@ import { sampleEvents } from "@/data/sampleEvents";
 import { sampleActivities } from "@/data/sampleActivities";
 import { sampleFitness } from "@/data/sampleFitness";
 import { haversineKm } from "@/data/trending";
+import ListingCard from "@/components/listing/ListingCard";
+import PosterVideo, { videoOf } from "@/components/PosterVideo";
+import dining from "./Discovery.module.css";
 import styles from "./EventsDiscovery.module.css";
+import waveStyles from "./WaveBand.module.css";
+
+const has = (list, ...words) =>
+  Array.isArray(list) &&
+  list.some((item) => words.some((word) => item?.toLowerCase().includes(word)));
+const cuisinesOf = (event) => event.highlights?.cuisines;
+const styleOf = (event) => event.highlights?.dining_style;
+const seatsOf = (event) => event.highlights?.seats ?? 0;
+const PRICE_BANDS = ["Budget", "Moderate", "Upscale", "Fine dining"];
 
 const TYPES = [
   { id: "music", label: "Music", icon: "♫" },
@@ -32,6 +44,7 @@ const DATE_FILTERS = [
 const VARIANTS = {
   events: {
     noun: "events",
+    upcoming: true,
     categories: ["events", "shows"],
     subtypeCategories: ["shows"],
     types: TYPES,
@@ -117,11 +130,113 @@ const VARIANTS = {
     nearType: "run",
     trendingTitle: "Trending in fitness",
   },
+  shows: {
+    noun: "shows",
+    categories: ["shows"],
+    subtypeCategories: ["shows"],
+    types: [
+      { id: "movies", label: "Movies", icon: "▶", subtype: "film", tone: "music" },
+      { id: "theatre", label: "Theatre", icon: "✦", subtype: "theatre", tone: "theatre" },
+      { id: "comedy", label: "Comedy shows", icon: "☺", subtype: "comedy", tone: "comedy" },
+      { id: "standup", label: "Stand-up & open mic", icon: "🎤", subtype: "comedy", match: /stand-?up|open mic|laugh/i, tone: "charity" },
+      { id: "music", label: "Live music", icon: "♫", subtype: "music", tone: "charity" },
+      { id: "festival", label: "Festivals", icon: "★", subtype: "festival", tone: "music" },
+    ],
+    extraTypes: [],
+    chips: [
+      ["movies", "Movies"],
+      ["comedy", "Comedy"],
+    ],
+    samples: (now) => sampleEvents(now),
+    samplePath: "/shows/sample",
+    eyebrow: "Now showing",
+    cta: "Book tickets",
+    exploreTitle: "Explore shows",
+    allTitle: "All shows",
+    serverDates: true,
+    trendingTitle: "Trending shows",
+    sections: [
+      {
+        id: "week",
+        title: "Shows this week",
+        test: (event, now) =>
+          event.starts_at &&
+          new Date(event.starts_at) >= now &&
+          new Date(event.starts_at) < new Date(now.getTime() + 7 * 86400000),
+      },
+      {
+        id: "budget",
+        title: "Under NPR 1,000",
+        test: (event, now) =>
+          event.starts_at &&
+          new Date(event.starts_at) >= now &&
+          (event.is_free || (event.price_from_npr ?? Infinity) <= 1000),
+      },
+    ],
+  },
+  bites: {
+    noun: "restaurants",
+    bandRows: true,
+    categories: ["bites"],
+    subtypeCategories: ["bites"],
+    places: true,
+    noDates: true,
+    types: [
+      { id: "restaurant", label: "Restaurants", icon: "🍽", subtype: "restaurant", tone: "music" },
+      { id: "cafe", label: "Cafes & bakeries", icon: "☕", subtype: "cafe", tone: "comedy" },
+      { id: "bar", label: "Bars & lounges", icon: "🍸", subtype: "bar", tone: "theatre" },
+      { id: "nepali", label: "Nepali & Newari", icon: "🥘", test: (e) => has(cuisinesOf(e), "nepali", "newari"), tone: "charity" },
+      { id: "momo", label: "Momos & Tibetan", icon: "🥟", test: (e) => has(cuisinesOf(e), "momo", "tibetan"), tone: "music" },
+      { id: "continental", label: "Continental & Asian", icon: "🍝", test: (e) => has(cuisinesOf(e), "continental", "asian"), tone: "comedy" },
+      { id: "indian", label: "Indian", icon: "🍛", test: (e) => has(cuisinesOf(e), "indian"), tone: "theatre" },
+    ],
+    extraTypes: [],
+    chips: [
+      ["bar", "Bars"],
+      ["restaurant", "Dining"],
+      ["cafe", "Cafes"],
+    ],
+    flags: [
+      ["offers", "Offers", (e) => (e.highlights?.offers?.length ?? 0) > 0],
+      ["seats50", "Seats 50+", (e) => seatsOf(e) >= 50],
+      ["seats80", "Seats 80+", (e) => seatsOf(e) >= 80],
+    ],
+    samples: () => [],
+    samplePath: "/bites/sample",
+    eyebrow: "Eat out",
+    cta: "Book a table",
+    exploreTitle: "Explore restaurants",
+    allTitle: "All restaurants",
+    serverDates: false,
+    subline: (event) =>
+      event.highlights?.offers?.[0]
+        ? `Offer: ${event.highlights.offers[0]}`
+        : (cuisinesOf(event) ?? []).join(" · "),
+    priceLabel: (event) => {
+      const n = event.highlights?.price_range;
+      return n ? `${"Rs ".repeat(n).trim()} · ${PRICE_BANDS[n - 1]}` : "Table booking";
+    },
+    sections: [
+      {
+        id: "pubs",
+        title: "Pubs & bars",
+        places: true,
+        test: (event) => event.subtype === "bar" || has(styleOf(event), "pub"),
+      },
+      {
+        id: "family",
+        title: "Family dining",
+        places: true,
+        test: (event) => has(styleOf(event), "family"),
+      },
+    ],
+  },
 };
 
 function matchesType(v, event, id) {
   const def = v.types.find((t) => t.id === id);
   if (!def) return !id || event.subtype === id;
+  if (def.test) return def.test(event);
   return (
     event.subtype === (def.subtype ?? def.id) &&
     (!def.match || def.match.test(event.title))
@@ -182,9 +297,12 @@ function Card({ event, variant }) {
   return (
     <article className={styles.card}>
       <Link href={href(event, variant)} className={styles.cardLink}>
-        <div className={styles.poster} style={posterStyle(event)} />
+        <div className={styles.poster} style={posterStyle(event)}>
+          <PosterVideo src={videoOf(event)} poster={event.cover_image_url} />
+        </div>
         <p className={styles.date}>
-          {formatWhen(event.starts_at) ||
+          {variant.subline?.(event) ||
+            formatWhen(event.starts_at) ||
             (event.category !== "events" && event.category !== "shows"
               ? "Flexible timing"
               : "Date to be announced")}
@@ -196,10 +314,28 @@ function Card({ event, variant }) {
               .filter(Boolean)
               .join(", ") || "Venue to be announced"}
           </span>
-          <strong>{formatPriceFrom(event) || "Price TBA"}</strong>
+          <strong>
+            {variant.priceLabel?.(event) || formatPriceFrom(event) || "Price TBA"}
+          </strong>
         </div>
       </Link>
     </article>
+  );
+}
+
+function PlaceGrid({ items }) {
+  return (
+    <div className={dining.grid}>
+      {items.map((listing) => (
+        <ListingCard
+          key={listing.id}
+          listing={listing}
+          variant="place"
+          discovery
+          destination
+        />
+      ))}
+    </div>
   );
 }
 
@@ -231,7 +367,9 @@ function HeroSlide({ event, promoted, now, variant }) {
             .join(", ")}
         </p>
         <p className={styles.heroPrice}>
-          {formatPriceFrom(event) || "Price to be announced"}
+          {variant.priceLabel?.(event) ||
+            formatPriceFrom(event) ||
+            "Price to be announced"}
         </p>
         <Link className={styles.whiteButton} href={href(event, variant)}>
           {event.sample ? "View sample" : variant.cta}{" "}
@@ -243,7 +381,9 @@ function HeroSlide({ event, promoted, now, variant }) {
         className={styles.heroPoster}
         style={posterStyle(event)}
         aria-label={`View ${event.title}`}
-      />
+      >
+        <PosterVideo src={videoOf(event)} poster={event.cover_image_url} />
+      </Link>
     </>
   );
 }
@@ -449,6 +589,7 @@ export default function EventsDiscovery({ currentTime, variant = "events" }) {
   const [now, setNow] = useState(() => new Date(currentTime));
   const [type, setType] = useState("");
   const [date, setDate] = useState("");
+  const [flags, setFlags] = useState([]);
   const [slide, setSlide] = useState({
     index: 0,
     previous: null,
@@ -492,7 +633,13 @@ export default function EventsDiscovery({ currentTime, variant = "events" }) {
         : {}),
     ...dateQuery,
     ...(type
-      ? { subtype: v.types.find((t) => t.id === type)?.subtype ?? type }
+      ? (() => {
+          const def = v.types.find((t) => t.id === type);
+          const subtype = def
+            ? (def.subtype ?? (def.test ? undefined : def.id))
+            : type;
+          return subtype ? { subtype } : {};
+        })()
       : {}),
   });
 
@@ -588,9 +735,22 @@ export default function EventsDiscovery({ currentTime, variant = "events" }) {
       all.filter(
         (event) =>
           (!type || matchesType(v, event, type)) &&
+          flags.every((id) =>
+            v.flags.find(([key]) => key === id)?.[2](event),
+          ) &&
           (!now || isInDate(event, date, now)),
       ),
-    [all, type, date, now, v],
+    [all, type, date, flags, now, v],
+  );
+  const sections = useMemo(
+    () =>
+      (v.sections ?? [])
+        .map((section) => ({
+          ...section,
+          items: filtered.filter((event) => section.test(event, now)),
+        }))
+        .filter((section) => section.items.length > 0),
+    [filtered, now, v],
   );
   const hero = useMemo(() => {
     const paid = promotedEvents.filter(
@@ -621,11 +781,62 @@ export default function EventsDiscovery({ currentTime, variant = "events" }) {
     ? `${v.types.find((t) => t.id === type)?.label ?? "Popular"} near you`
     : v.nearTitle;
 
+  const upcoming = useMemo(() => {
+    if (!v.upcoming || !now) return [];
+    const from = kathmanduDate(new Date(now.getTime() + 86400000));
+    const to = kathmanduDate(new Date(now.getTime() + 7 * 86400000));
+    return filtered
+      .filter((event) => {
+        if (!event.starts_at) return false;
+        const day = kathmanduDate(event.starts_at);
+        return day >= from && day <= to;
+      })
+      .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  }, [filtered, now, v]);
+
+  const rows = (
+    <>
+      {v.trendingTitle && filtered.length >= 3 && (
+        <section aria-labelledby="trending">
+          <div className={styles.sectionHeader}>
+            <h2 id="trending">{v.trendingTitle}</h2>
+          </div>
+          <CardRow items={filtered.slice(0, 10)} variant={v} />
+        </section>
+      )}
+      {nearRow.length >= 3 && (
+        <section aria-labelledby="near-you">
+          <div className={styles.sectionHeader}>
+            <h2 id="near-you">{nearTitle}</h2>
+          </div>
+          <CardRow items={nearRow} variant={v} />
+        </section>
+      )}
+      {sections.map((section) => (
+        <section key={section.id} aria-labelledby={`section-${section.id}`}>
+          <div className={styles.sectionHeader}>
+            <h2 id={`section-${section.id}`}>{section.title}</h2>
+          </div>
+          {section.places ? (
+            <PlaceGrid items={section.items} />
+          ) : (
+            <CardRow items={section.items} variant={v} />
+          )}
+        </section>
+      ))}
+    </>
+  );
+
   function chooseType(value) {
     setType((old) => (old === value ? "" : value));
   }
   function chooseDate(value) {
     setDate((old) => (old === value ? "" : value));
+  }
+  function chooseFlag(value) {
+    setFlags((old) =>
+      old.includes(value) ? old.filter((id) => id !== value) : [...old, value],
+    );
   }
 
   return (
@@ -673,6 +884,7 @@ export default function EventsDiscovery({ currentTime, variant = "events" }) {
               {promotionError}
             </p>
           )}
+          <div className={waveStyles.wave}>
           <section className={styles.explore} aria-labelledby="explore-events">
             <h2 id="explore-events">{v.exploreTitle}</h2>
             <div className={styles.categories}>
@@ -694,22 +906,17 @@ export default function EventsDiscovery({ currentTime, variant = "events" }) {
               ))}
             </div>
           </section>
-          {v.trendingTitle && filtered.length >= 3 && (
-            <section aria-labelledby="trending">
+          {upcoming.length > 0 && (
+            <section aria-labelledby="upcoming">
               <div className={styles.sectionHeader}>
-                <h2 id="trending">{v.trendingTitle}</h2>
+                <h2 id="upcoming">Upcoming this week</h2>
               </div>
-              <CardRow items={filtered.slice(0, 10)} variant={v} />
+              <CardRow items={upcoming} variant={v} />
             </section>
           )}
-          {nearRow.length >= 3 && (
-            <section aria-labelledby="near-you">
-              <div className={styles.sectionHeader}>
-                <h2 id="near-you">{nearTitle}</h2>
-              </div>
-              <CardRow items={nearRow} variant={v} />
-            </section>
-          )}
+          {v.bandRows && rows}
+          </div>
+          {!v.bandRows && rows}
           <section aria-labelledby="all-events">
             <div className={styles.sectionHeader}>
               <div>
@@ -719,13 +926,17 @@ export default function EventsDiscovery({ currentTime, variant = "events" }) {
             </div>
 
             {filtered.length ? (
-              <div
-                className={`${styles.grid} ${variant !== "events" ? styles.gridFour : ""}`}
-              >
-                {filtered.map((event) => (
-                  <Card key={event.id} event={event} variant={v} />
-                ))}
-              </div>
+              v.places ? (
+                <PlaceGrid items={filtered} />
+              ) : (
+                <div
+                  className={`${styles.grid} ${variant !== "events" ? styles.gridFour : ""}`}
+                >
+                  {filtered.map((event) => (
+                    <Card key={event.id} event={event} variant={v} />
+                  ))}
+                </div>
+              )
             ) : (
               <p className={styles.message}>
                 Sorry, no {v.noun} found{location ? ` in ${location.label}` : ""}.
@@ -755,33 +966,36 @@ export default function EventsDiscovery({ currentTime, variant = "events" }) {
                   ))}
                 </select>
               </label>
-              <label className={styles.mobileDate}>
-                <select
-                  aria-label="Event date"
-                  value={date}
-                  onChange={(e) => {
-                    setDate(e.target.value);
-                  }}
-                >
-                  <option value="">All dates</option>
-                  {DATE_FILTERS.map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {DATE_FILTERS.map(([value, label]) => (
-                <button
-                  className={styles.dateChip}
-                  key={value}
-                  type="button"
-                  aria-pressed={date === value}
-                  onClick={() => chooseDate(value)}
-                >
-                  {label}
-                </button>
-              ))}
+              {!v.noDates && (
+                <label className={styles.mobileDate}>
+                  <select
+                    aria-label="Event date"
+                    value={date}
+                    onChange={(e) => {
+                      setDate(e.target.value);
+                    }}
+                  >
+                    <option value="">All dates</option>
+                    {DATE_FILTERS.map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {!v.noDates &&
+                DATE_FILTERS.map(([value, label]) => (
+                  <button
+                    className={styles.dateChip}
+                    key={value}
+                    type="button"
+                    aria-pressed={date === value}
+                    onClick={() => chooseDate(value)}
+                  >
+                    {label}
+                  </button>
+                ))}
               {v.chips.map(([value, label]) => (
                 <button
                   className={styles.typeChip}
@@ -789,6 +1003,17 @@ export default function EventsDiscovery({ currentTime, variant = "events" }) {
                   type="button"
                   aria-pressed={type === value}
                   onClick={() => chooseType(value)}
+                >
+                  {label}
+                </button>
+              ))}
+              {(v.flags ?? []).map(([value, label]) => (
+                <button
+                  className={styles.typeChip}
+                  key={value}
+                  type="button"
+                  aria-pressed={flags.includes(value)}
+                  onClick={() => chooseFlag(value)}
                 >
                   {label}
                 </button>

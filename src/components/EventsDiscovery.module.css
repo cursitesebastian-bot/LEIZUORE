@@ -20,7 +20,7 @@
 .pageGlow {
   position: absolute;
   inset: -100px;
-  background: #29212c center top / cover no-repeat;
+  background: #000000 center top / cover no-repeat;
   filter: blur(100px);
   opacity: 6;
 }
@@ -71,7 +71,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(240px, 360px);
   align-items: center;
   gap: clamp(40px, 7vw, 110px);
-  min-height: 640px;
+  min-height: 540px;
   padding: 48px max(9vw, calc((100vw - 1200px) / 2));
 }
 .heroBackdrop {
@@ -144,9 +144,11 @@
   }
 }
 .heroPoster {
+  position: relative;
+  overflow: hidden;
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 6;
+  aspect-ratio: 4 / 5.5;
   border-radius: 18px;
   background: #2a252b center / cover no-repeat;
   box-shadow: 0 18px 45px rgba(28, 28, 28, 0.533);
@@ -264,7 +266,7 @@
   place-items: center;
   width: clamp(95px, 11vw, 140px);
   aspect-ratio: 1 /1.7;
-  border-radius: 50;
+  border-radius: 40;
   color: #2d2236;
   font-size: 58px;
   box-shadow:
@@ -307,10 +309,11 @@
 }
 .poster {
   position: relative;
+  overflow: hidden;
   width: 100%;
   margin: 30px 0;
   aspect-ratio: 4 / 6;
-  border-radius: 10px;
+  border-radius:15px;
   background: #282429 center / cover no-repeat;
   box-shadow: 0 14px 30px rgba(0, 0, 0, 0.914);
 }

@@ -2,7 +2,7 @@
 .header {
   position: relative;
   z-index: 50;
-  background: #101010;
+  background: #0e0e0e;
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   color: #cdcbd0;

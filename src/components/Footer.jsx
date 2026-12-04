@@ -38,7 +38,7 @@ export default function Footer() {
         <nav className={styles.group} aria-label="Useful links">
           <h2 className={styles.heading}>Useful links</h2>
           <ul className={styles.list}>
-            <li><Link href="/host" className={styles.link}>Host your event</Link></li>
+            <li><Link href="/host" target="_blank" rel="noopener" className={styles.link}>Host your event</Link></li>
             <li><Link href="/search" className={styles.link}>Search</Link></li>
             <li><Link href="/account/tickets" className={styles.link}>My tickets</Link></li>
           </ul>

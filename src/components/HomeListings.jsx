@@ -6,6 +6,7 @@ import { listings } from "@/lib/api";
 import { formatDistance, formatPriceFrom, formatWhen, kathmanduDate, weekdayKey } from "@/lib/format";
 import { useLocation, locationParams } from "@/components/LocationContext";
 
+import waveStyles from "./WaveBand.module.css";
 import eventsStyles from "./EventsSection.module.css";
 import trendingStyles from "./TrendingThisWeek.module.css";
 import dineStyles from "./DineNearby.module.css";
@@ -69,16 +70,10 @@ function EventsRail({ state, location, openPicker, onRetry }) {
   const s = eventsStyles;
   const hasLocation = location?.lat != null && location?.lng != null;
   return (
-    <section className={s.section} aria-labelledby="events-heading">
+    <section className={`${s.section} ${waveStyles.wave}`} aria-labelledby="events-heading">
       <div className={s.sectionHeader}>
         <div>
           <h2 id="events-heading">Events &amp; activities</h2>
-          <p className={s.scope}>
-            {hasLocation ? location.label : "Showing everything. Choose your location to see what's near you."}
-            {!hasLocation && (
-              <> <button className={s.locationButton} type="button" onClick={openPicker}>Choose location</button></>
-            )}
-          </p>
         </div>
         {state.items.length > 1 && (
           <div className={s.railControls} aria-label="Event carousel controls">
@@ -143,7 +138,6 @@ function Trending({ state, location, onRetry }) {
         <header className={s.header}>
           <div>
             <h2 className={s.heading} id="trending-title">Trending this week</h2>
-            <p className={s.subheading}>{location?.label ? `${location.label} · next 7 days` : "Popular events and activities over the next 7 days."}</p>
           </div>
           {state.status === "ready" && available.length > 1 && (
             <div className={s.filters} role="group" aria-label="Filter by day">
@@ -195,7 +189,6 @@ function Dining({ state, location, onRetry }) {
         <header className={s.header}>
           <div>
             <h2 className={s.heading} id="dine-title">Dine nearby</h2>
-            <p className={s.subheading}>{location?.label ? (hasLocation ? (location.label === "Near me" ? "Near you" : `Near ${location.label}`) : `In ${location.label}`) : "Discover places to eat across Nepal."}</p>
           </div>
           {state.items.length > 0 && <Link className={s.seeAll} href="/bites">See all places <span aria-hidden="true">→</span></Link>}
         </header>

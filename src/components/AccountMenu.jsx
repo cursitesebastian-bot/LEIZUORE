@@ -99,7 +99,7 @@ export default function AccountMenu() {
                   Host dashboard
                 </Link>
               ) : (
-                <Link href="/host" className={styles.menuItem} onClick={close}>
+                <Link href="/host" target="_blank" rel="noopener" className={styles.menuItem} onClick={close}>
                   Host your event
                 </Link>
               )}

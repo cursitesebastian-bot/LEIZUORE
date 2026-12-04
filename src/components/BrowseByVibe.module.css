@@ -21,13 +21,6 @@
   line-height: 1;
 }
 
-.subheading {
-  margin: 10px 0 0;
-  color: #aaa7ad;
-  font-size: 15px;
-  line-height: 1.55;
-}
-
 /* Desktop and tablet: tiles sit in a row and the hovered one grows,
    the same behaviour as the hero posters. */
 .tiles {
